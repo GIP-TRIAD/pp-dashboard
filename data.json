@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T05:45:08.226Z",
+  "generated_at": "2026-12-14T05:22:08.623Z",
   "title": "Professional Project Writing Dashboard",
   "semester": "2026-2027",
   "students": [
@@ -16,7 +16,8 @@
         "2026-11-10",
         "2026-11-18",
         "2026-11-26",
-        "2026-12-01"
+        "2026-12-01",
+        "2026-12-14"
       ],
       "gaps": [
         3,
@@ -26,17 +27,14 @@
         7,
         8,
         8,
-        5
+        5,
+        13
       ],
-      "avg_gap": 8.6,
-      "current_streak": 0,
-      "commits_30": 4,
-      "total_commits": 13,
+      "avg_gap": 8.7,
+      "current_streak": 1,
+      "commits_30": 5,
+      "total_commits": 14,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 0
-        },
         {
           "date": "2026-11-15",
           "count": 0
@@ -152,11 +150,16 @@
         {
           "date": "2026-12-13",
           "count": 0
+        },
+        {
+          "date": "2026-12-14",
+          "count": 1
         }
       ],
-      "last_commit": "2026-12-01",
-      "days_since_last": 12,
+      "last_commit": "2026-12-14",
+      "days_since_last": 0,
       "daily_commits": {
+        "2026-12-14": 1,
         "2026-12-01": 1,
         "2026-11-26": 2,
         "2026-11-18": 1,
@@ -181,7 +184,7 @@
         3,
         2,
         0,
-        1,
+        2,
         0,
         1,
         0,
@@ -245,13 +248,9 @@
       ],
       "avg_gap": 4.2,
       "current_streak": 0,
-      "commits_30": 8,
+      "commits_30": 7,
       "total_commits": 26,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 1
-        },
         {
           "date": "2026-11-15",
           "count": 0
@@ -367,10 +366,14 @@
         {
           "date": "2026-12-13",
           "count": 0
+        },
+        {
+          "date": "2026-12-14",
+          "count": 0
         }
       ],
       "last_commit": "2026-12-12",
-      "days_since_last": 1,
+      "days_since_last": 2,
       "daily_commits": {
         "2026-12-12": 1,
         "2026-12-02": 1,
@@ -448,7 +451,8 @@
         "2026-11-28",
         "2026-11-30",
         "2026-12-04",
-        "2026-12-08"
+        "2026-12-08",
+        "2026-12-14"
       ],
       "gaps": [
         1,
@@ -472,17 +476,14 @@
         3,
         2,
         4,
-        4
+        4,
+        6
       ],
-      "avg_gap": 3.5,
-      "current_streak": 0,
-      "commits_30": 6,
-      "total_commits": 27,
+      "avg_gap": 3.6,
+      "current_streak": 1,
+      "commits_30": 7,
+      "total_commits": 28,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 0
-        },
         {
           "date": "2026-11-15",
           "count": 0
@@ -598,11 +599,16 @@
         {
           "date": "2026-12-13",
           "count": 0
+        },
+        {
+          "date": "2026-12-14",
+          "count": 1
         }
       ],
-      "last_commit": "2026-12-08",
-      "days_since_last": 5,
+      "last_commit": "2026-12-14",
+      "days_since_last": 0,
       "daily_commits": {
+        "2026-12-14": 1,
         "2026-12-08": 1,
         "2026-12-04": 1,
         "2026-11-30": 1,
@@ -640,7 +646,7 @@
         1,
         0,
         1,
-        3,
+        4,
         0,
         1,
         2,
@@ -667,15 +673,11 @@
       "gaps": [
         3
       ],
-      "avg_gap": 42,
+      "avg_gap": 42.5,
       "current_streak": 0,
       "commits_30": 0,
       "total_commits": 6,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 0
-        },
         {
           "date": "2026-11-15",
           "count": 0
@@ -791,10 +793,14 @@
         {
           "date": "2026-12-13",
           "count": 0
+        },
+        {
+          "date": "2026-12-14",
+          "count": 0
         }
       ],
       "last_commit": "2026-09-23",
-      "days_since_last": 81,
+      "days_since_last": 82,
       "daily_commits": {
         "2026-09-23": 2,
         "2026-09-20": 1,
@@ -846,15 +852,11 @@
         45,
         1
       ],
-      "avg_gap": 16,
+      "avg_gap": 16.2,
       "current_streak": 0,
       "commits_30": 2,
       "total_commits": 7,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 0
-        },
         {
           "date": "2026-11-15",
           "count": 1
@@ -970,10 +972,14 @@
         {
           "date": "2026-12-13",
           "count": 0
+        },
+        {
+          "date": "2026-12-14",
+          "count": 0
         }
       ],
       "last_commit": "2026-11-16",
-      "days_since_last": 27,
+      "days_since_last": 28,
       "daily_commits": {
         "2026-11-16": 1,
         "2026-11-15": 1,
@@ -1023,7 +1029,8 @@
         "2026-11-21",
         "2026-11-30",
         "2026-12-01",
-        "2026-12-08"
+        "2026-12-08",
+        "2026-12-13"
       ],
       "gaps": [
         4,
@@ -1034,17 +1041,14 @@
         6,
         9,
         1,
-        7
+        7,
+        5
       ],
-      "avg_gap": 8.1,
+      "avg_gap": 7.5,
       "current_streak": 0,
-      "commits_30": 25,
-      "total_commits": 56,
+      "commits_30": 27,
+      "total_commits": 58,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 0
-        },
         {
           "date": "2026-11-15",
           "count": 5
@@ -1159,12 +1163,17 @@
         },
         {
           "date": "2026-12-13",
+          "count": 2
+        },
+        {
+          "date": "2026-12-14",
           "count": 0
         }
       ],
-      "last_commit": "2026-12-08",
-      "days_since_last": 5,
+      "last_commit": "2026-12-13",
+      "days_since_last": 1,
       "daily_commits": {
+        "2026-12-13": 2,
         "2026-12-08": 6,
         "2026-12-01": 3,
         "2026-11-30": 5,
@@ -1202,7 +1211,7 @@
         0,
         0,
         0,
-        0,
+        2,
         1
       ]
     },
@@ -1229,7 +1238,8 @@
         "2026-12-02",
         "2026-12-04",
         "2026-12-07",
-        "2026-12-09"
+        "2026-12-09",
+        "2026-12-13"
       ],
       "gaps": [
         10,
@@ -1249,17 +1259,14 @@
         2,
         2,
         3,
-        2
+        2,
+        4
       ],
-      "avg_gap": 4.4,
+      "avg_gap": 4.2,
       "current_streak": 0,
-      "commits_30": 15,
-      "total_commits": 28,
+      "commits_30": 16,
+      "total_commits": 29,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 0
-        },
         {
           "date": "2026-11-15",
           "count": 0
@@ -1374,12 +1381,17 @@
         },
         {
           "date": "2026-12-13",
+          "count": 1
+        },
+        {
+          "date": "2026-12-14",
           "count": 0
         }
       ],
-      "last_commit": "2026-12-09",
-      "days_since_last": 4,
+      "last_commit": "2026-12-13",
+      "days_since_last": 1,
       "daily_commits": {
+        "2026-12-13": 1,
         "2026-12-09": 3,
         "2026-12-07": 1,
         "2026-12-04": 1,
@@ -1425,7 +1437,7 @@
         1,
         0,
         6,
-        3
+        4
       ]
     },
     {
@@ -1433,7 +1445,6 @@
       "repo_url": "https://github.com/GIP-TRIAD/professional-project-joyce",
       "avatar_url": "https://avatars.githubusercontent.com/u/322029986?v=4",
       "active_days": [
-        "2026-09-14",
         "2026-09-16",
         "2026-09-20",
         "2026-09-27",
@@ -1449,7 +1460,6 @@
         "2026-12-09"
       ],
       "gaps": [
-        2,
         4,
         7,
         13,
@@ -1463,15 +1473,11 @@
         3,
         1
       ],
-      "avg_gap": 6.4,
+      "avg_gap": 6.8,
       "current_streak": 0,
       "commits_30": 13,
       "total_commits": 26,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 0
-        },
         {
           "date": "2026-11-15",
           "count": 0
@@ -1587,10 +1593,14 @@
         {
           "date": "2026-12-13",
           "count": 0
+        },
+        {
+          "date": "2026-12-14",
+          "count": 0
         }
       ],
       "last_commit": "2026-12-09",
-      "days_since_last": 4,
+      "days_since_last": 5,
       "daily_commits": {
         "2026-12-09": 9,
         "2026-12-08": 1,
@@ -1658,15 +1668,11 @@
         13,
         4
       ],
-      "avg_gap": 9.8,
+      "avg_gap": 9.9,
       "current_streak": 0,
       "commits_30": 3,
       "total_commits": 10,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 0
-        },
         {
           "date": "2026-11-15",
           "count": 0
@@ -1782,10 +1788,14 @@
         {
           "date": "2026-12-13",
           "count": 0
+        },
+        {
+          "date": "2026-12-14",
+          "count": 0
         }
       ],
       "last_commit": "2026-12-03",
-      "days_since_last": 10,
+      "days_since_last": 11,
       "daily_commits": {
         "2026-12-03": 1,
         "2026-11-29": 1,
@@ -1852,15 +1862,11 @@
         3,
         3
       ],
-      "avg_gap": 8.8,
+      "avg_gap": 8.9,
       "current_streak": 0,
       "commits_30": 24,
       "total_commits": 32,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 0
-        },
         {
           "date": "2026-11-15",
           "count": 0
@@ -1976,10 +1982,14 @@
         {
           "date": "2026-12-13",
           "count": 0
+        },
+        {
+          "date": "2026-12-14",
+          "count": 0
         }
       ],
       "last_commit": "2026-12-12",
-      "days_since_last": 1,
+      "days_since_last": 2,
       "daily_commits": {
         "2026-12-12": 1,
         "2026-12-09": 1,
@@ -2041,7 +2051,8 @@
         "2026-12-06",
         "2026-12-07",
         "2026-12-08",
-        "2026-12-11"
+        "2026-12-11",
+        "2026-12-13"
       ],
       "gaps": [
         3,
@@ -2058,17 +2069,14 @@
         1,
         1,
         1,
-        3
+        3,
+        2
       ],
-      "avg_gap": 4.8,
+      "avg_gap": 4.5,
       "current_streak": 0,
-      "commits_30": 6,
-      "total_commits": 20,
+      "commits_30": 7,
+      "total_commits": 21,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 0
-        },
         {
           "date": "2026-11-15",
           "count": 0
@@ -2183,12 +2191,17 @@
         },
         {
           "date": "2026-12-13",
+          "count": 1
+        },
+        {
+          "date": "2026-12-14",
           "count": 0
         }
       ],
-      "last_commit": "2026-12-11",
-      "days_since_last": 2,
+      "last_commit": "2026-12-13",
+      "days_since_last": 1,
       "daily_commits": {
+        "2026-12-13": 1,
         "2026-12-11": 1,
         "2026-12-08": 1,
         "2026-12-07": 1,
@@ -2231,7 +2244,7 @@
         2,
         3,
         4,
-        3,
+        4,
         2
       ]
     },
@@ -2240,7 +2253,6 @@
       "repo_url": "https://github.com/GIP-TRIAD/professional-project-eva",
       "avatar_url": "https://avatars.githubusercontent.com/u/322042432?v=4",
       "active_days": [
-        "2026-09-14",
         "2026-09-28",
         "2026-10-15",
         "2026-10-28",
@@ -2253,7 +2265,6 @@
         "2026-12-12"
       ],
       "gaps": [
-        14,
         17,
         13,
         9,
@@ -2264,15 +2275,11 @@
         15,
         5
       ],
-      "avg_gap": 8.2,
+      "avg_gap": 7.7,
       "current_streak": 0,
-      "commits_30": 8,
+      "commits_30": 7,
       "total_commits": 15,
       "last30": [
-        {
-          "date": "2026-11-14",
-          "count": 1
-        },
         {
           "date": "2026-11-15",
           "count": 0
@@ -2388,10 +2395,14 @@
         {
           "date": "2026-12-13",
           "count": 0
+        },
+        {
+          "date": "2026-12-14",
+          "count": 0
         }
       ],
       "last_commit": "2026-12-12",
-      "days_since_last": 1,
+      "days_since_last": 2,
       "daily_commits": {
         "2026-12-12": 2,
         "2026-12-07": 1,
