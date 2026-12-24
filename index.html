@@ -227,7 +227,7 @@
          every row resolves to identical column positions. minmax(0,1fr)
          lets the info column shrink so long content wraps instead of
          pushing the strip and score sideways. */
-      grid-template-columns: 28px 36px minmax(0, 1fr) 417px 52px;
+      grid-template-columns: 28px 36px minmax(0, 1fr) 429px 52px;
       align-items: center;
       gap: 12px;
       padding: 10px 14px;
@@ -238,47 +238,17 @@
     }
 
     .rank-row:hover { border-color: var(--bhover); }
-    .rank-row.rank-1 { position: relative; border-color: transparent; }
-    .rank-row.rank-1 .rank-num { color: var(--warn); }
-    .rank-row.rank-1 .score-val { color: var(--warn); }
+    .rank-row.rank-1 { border-color: var(--accent); }
+    .rank-row.rank-1 .rank-num { color: var(--accent); }
+    .rank-row.rank-1 .score-val { color: var(--accent); }
 
-    /* On a roll: green border, no glow. */
     .rank-row.on-a-roll-row {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
+      border-color: var(--warn);
+      box-shadow: 0 0 0 1px var(--warn), 0 0 12px 0 color-mix(in srgb, var(--warn) 35%, transparent);
     }
 
-    /* #1: a multi-color warm gradient ring that runs around the panel.
-       The ring is a ::before layer whose conic-gradient start angle is
-       animated (via a registered custom property), masked down to a 2px
-       border. Where @property is unsupported the ring is static. */
-    @property --rank-angle {
-      syntax: '<angle>';
-      inherits: false;
-      initial-value: 0deg;
-    }
-
-    @keyframes rankSpin {
-      to { --rank-angle: 360deg; }
-    }
-
-    .rank-row.rank-1::before {
-      content: '';
-      position: absolute;
-      inset: -1px;
-      box-sizing: border-box;
-      padding: 2px;
-      border-radius: inherit;
-      /* Continuous ring (no gaps) cycling through clearly distinct warm hues:
-         red → orange → yellow → hot pink → red. */
-      background: conic-gradient(from var(--rank-angle),
-        #ff1744, #ff7a00, #ffd600, #ff2d95, #ff1744);
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      mask-composite: exclude;
-      pointer-events: none;
-      animation: rankSpin 3.5s linear infinite;
+    .rank-row.on-a-roll-row:hover {
+      box-shadow: 0 0 0 1px var(--warn), 0 0 18px 0 color-mix(in srgb, var(--warn) 45%, transparent);
     }
 
     .rank-num {
@@ -353,8 +323,8 @@
       display: inline-block;
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
-      color: var(--accent);
-      border: 1px solid var(--accent);
+      color: var(--warn);
+      border: 1px solid var(--warn);
       border-radius: 3px;
       padding: 1px 5px;
       margin-left: 6px;
@@ -362,23 +332,7 @@
       letter-spacing: 0.04em;
     }
 
-    .activity-strip {
-      display: flex;
-      flex-wrap: nowrap;
-      gap: 3px;
-      align-items: center;
-    }
-
-    .abox {
-      width: 11px; height: 11px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      box-sizing: border-box;
-    }
-    .abox-on  { background: var(--accent); }
-    .abox-off { background: transparent; border: 1px solid var(--border); }
-
-    .strip-wrapper { margin: 0; width: 417px; }
+    .strip-wrapper { margin: 0; width: 429px; }
 
     .strip-label-row {
       display: flex;
@@ -447,28 +401,6 @@
       color: var(--muted);
       margin-top: 2px;
     }
-
-    /* ── BADGES ── */
-    .badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-
-    .badge-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px 16px;
-    }
-
-    .badge-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .badge-name { font-size: 15px; color: var(--text); margin-bottom: 2px; }
-    .badge-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); }
 
     /* ── ALERTS ── */
     .alert-list { display: flex; flex-direction: column; gap: 6px; }
@@ -695,6 +627,14 @@
     .modal-table-compact th, .modal-table-compact td { text-align: center; }
     .modal-table-compact th:first-child, .modal-table-compact td:first-child { text-align: left; }
 
+    .ex { margin: 0.75rem 0; }
+    .ex-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-bottom: 5px; }
+    .ex-head strong { font-weight: 500; }
+    .ex-head span { font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+    .ex-strip { display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; margin-bottom: 4px; }
+    .ex-strip i { aspect-ratio: 1; border-radius: 2px; }
+    .hc-cov { background: color-mix(in srgb, var(--accent) 35%, var(--cempty)); }
+
     /* ── STUDENT HISTORY PANEL ── */
     .rank-row { cursor: pointer; }
     .rank-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -815,7 +755,6 @@
     }
 
     @media (max-width: 600px) {
-      .badges { grid-template-columns: 1fr; }
       .rank-row { grid-template-columns: 24px 32px 1fr 56px; }
       .strip-wrapper { display: none; }
       header { padding: 1.25rem 1.25rem 1rem; }
@@ -887,11 +826,6 @@
       <div class="leaderboard" id="leaderboard"></div>
     </div>
 
-    <div class="section">
-      <div class="section-title">Highlights</div>
-      <div class="badges" id="badges"></div>
-    </div>
-
   </main>
 </div>
 
@@ -902,49 +836,26 @@
       <button type="button" class="modal-close" onclick="closeScoringModal()" aria-label="Close">✕</button>
     </div>
     <div class="modal-body">
-
-      <p>Your score is out of <strong>100 points</strong> and is built entirely from how <em>regularly</em> you commit — not how much code you write, and not your total commit count.</p>
-
-      <h3>1. Only your active days count</h3>
-      <p>Multiple commits on the same day count as one "active day." What matters is the gap, in days, between one active day and the next.</p>
-
-      <h3>2. Each gap earns points on a sliding scale</h3>
-      <table class="modal-table">
-        <thead><tr><th>Gap between commits</th><th>Points earned</th></tr></thead>
-        <tbody>
-          <tr><td>≤ 7 days</td><td class="ok">Full points (11.1)</td></tr>
-          <tr><td>8–10 days</td><td class="warn-cell">Partial points (4.4)</td></tr>
-          <tr><td>11+ days</td><td class="bad">Zero points</td></tr>
-        </tbody>
-      </table>
-      <p class="modal-note">Those points add up across all your gaps, up to a maximum of 100 — that's what "100 pts over 90 days" means: committing roughly weekly for the whole window earns a perfect score.</p>
-
-      <h3>3. Staying silent right now costs you — gradually</h3>
-      <p>The gaps above only describe your <em>past</em> commits. They can't see that you might be silent <em>right now</em>. So your score also tapers down the longer it's been since your last commit:</p>
+      <p>Your score is out of <strong>100 points</strong>: the share of days on which you were "active every 10 days".</p>
+      <h3>The period</h3>
+      <p>It is the same for everyone: from the first commit made by any student to 23 December 2026.</p>
+      <h3>The score</h3>
       <ul class="modal-list">
-        <li><strong>0–7 days</strong> since your last commit: no penalty at all.</li>
-        <li><strong>8–21 days</strong>: your score eases downward, a little more each day.</li>
-        <li><strong>21+ days</strong>: your score is held at a 20-point floor.</li>
+        <li>A day with a commit covers that day and the 9 days after it.</li>
+        <li>A gap of 10 days or less loses nothing. A longer gap loses only the days beyond 10.</li>
+        <li>The period start counts as a commit, so your first one is due within 10 days.</li>
+        <li>Lost days are not recovered by later commits.</li>
       </ul>
-      <h3>Example</h3>
-      <p>A student who'd built up a perfect 100 by committing weekly, then goes quiet:</p>
-      <table class="modal-table modal-table-compact">
-        <thead><tr><th>Days since last commit</th><th>7</th><th>10</th><th>14</th><th>18</th><th>21+</th></tr></thead>
-        <tbody>
-          <tr><td>Score</td><td>100</td><td>83</td><td>60</td><td>37</td><td>20</td></tr>
-        </tbody>
-      </table>
-
-      <h3>4. How ties are broken</h3>
-      <p>When two students have the same score, the ranking is decided by the following criteria, in this order. The first one that differs settles it. The number of commits is never used.</p>
-      <ul class="modal-list">
-        <li><strong>1. Average gap</strong> — lower is better. Counts the time since your last commit as a gap too.</li>
-        <li><strong>2. Longest gap</strong> — lower is better. Also includes the time since your last commit.</li>
-        <li><strong>3. Days since last commit</strong> — fewer is better.</li>
-        <li><strong>4. Name</strong> — alphabetical order, only if everything above is equal.</li>
-      </ul>
-      <p class="modal-note">The "ranked by …" label under a name shows which criterion separated that student from the one ranked just below.</p>
-
+      <h3>Three examples</h3>
+      <p class="modal-note">Each uses a shortened 30-day period to keep it readable. Day 1 is the period start.</p>
+      <div id="score-examples"></div>
+      <div class="hist-legend">
+        <span><i class="hc-on"></i>commit</span>
+        <span><i class="hc-cov"></i>covered, no commit</span>
+        <span><i class="hc-danger"></i>lost</span>
+      </div>
+      <h3>Ties</h3>
+      <p>The shorter longest gap ranks higher. Equal results share a rank.</p>
     </div>
   </div>
 </div>
@@ -960,7 +871,36 @@
 </div>
 
 <script>
+// Draws the examples with the same rule as the real scores.
+function renderScoreExamples() {
+  const DAYS = 30;
+  const examples = [
+    { title: 'Regular: a commit every 9 days', commits: [8, 17, 26],
+      text: 'No gap exceeds 10 days.' },
+    { title: 'One long break', commits: [5, 24],
+      text: 'The commit on day 5 covers days 5 to 14. Days 15 to 23 are lost.' },
+    { title: 'Burst, then silence', commits: [1, 2, 3, 4, 5, 6],
+      text: 'Daily commits add little. The last one covers up to day 15; the rest is lost.' }
+  ];
+  document.getElementById('score-examples').innerHTML = examples.map(ex => {
+    let anchor = 1, covered = 0, cells = '';
+    for (let d = 1; d <= DAYS; d++) {
+      const hit = ex.commits.includes(d);
+      if (hit) anchor = d;
+      const ok = d - anchor < ACTIVE_EVERY;
+      if (ok) covered++;
+      const cls = hit ? 'hc-on' : ok ? 'hc-cov' : 'hc-danger';
+      cells += `<i class="${cls}" title="Day ${d}"></i>`;
+    }
+    return `<div class="ex"><div class="ex-head"><strong>${ex.title}</strong>
+      <span>${covered} / ${DAYS} days = ${Math.round(covered / DAYS * 100)} points</span></div>
+      <div class="ex-strip">${cells}</div>
+      <p class="modal-note">${ex.text}</p></div>`;
+  }).join('');
+}
+
 function openScoringModal() {
+  renderScoreExamples();
   document.getElementById('scoring-modal-overlay').classList.add('open');
   document.addEventListener('keydown', closeScoringModalOnEsc);
 }
@@ -976,12 +916,21 @@ function closeScoringModalOnEsc(e) {
 <script>
 
 const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const POINTS_PER_GAP = 100 / 9;  // ~11.11 — perfect score over 90 days = 9 ideal gaps (~weekly commits)
 
 // Fixed heatmap period (inclusive, YYYY-MM-DD). Does not move with the current
 // date. Can be overridden by "heatmap_start" / "heatmap_end" in data.json.
 const HEATMAP_START = '2026-09-01';
 const HEATMAP_END   = '2026-12-31';
+
+// Last scored day (inclusive). data.json "period_end" overrides it.
+const PERIOD_END = '2026-12-23';
+function periodEnd() { return (DATA && DATA.period_end) || PERIOD_END; }
+// Current date, frozen at the end of the scoring period.
+function refNow() {
+  const now = new Date();
+  const end = new Date(periodEnd() + 'T12:00:00Z');
+  return now < end ? now : end;
+}
 
 function parseLocalDate(str) {
   const [y, m, d] = str.split('-').map(Number);
@@ -1011,46 +960,63 @@ const PALETTE = {
 
 let DATA = null;
 
-// ── SCORING ──────────────────────────────────────────────────────────────────
+// ── SCORING: ACTIVE EVERY X DAYS ────────────────────────────────────────────
+// One period for everyone: the earliest commit by any student through
+// PERIOD_END. An active day covers itself and the following days, ACTIVE_EVERY
+// days in total. The period start counts as an active day for everyone.
+// Score = covered days / period days × 100.
+const ACTIVE_EVERY = 10;
 
-function scoreGap(gap) {
-  if (gap <= 7)  return POINTS_PER_GAP;
-  if (gap <= 10) return POINTS_PER_GAP * 0.4;
-  return 0;
+// Rebuild per-student fields from daily_commits (full history), because
+// active_days in older data.json files covers only the last 90 days.
+function prepareData(data) {
+  for (const s of data.students) {
+    const days = [...new Set([...(s.active_days || []), ...Object.keys(s.daily_commits || {})])]
+      .filter(d => d <= periodEnd()).sort();
+    s.active_days = days;
+    s.gaps = days.slice(1).map((d, i) => dayNum(d) - dayNum(days[i]));
+    s.last_commit = days.length ? days[days.length - 1] : null;
+    if (s.daily_commits) {
+      s.total_commits = days.reduce((a, d) => a + (s.daily_commits[d] || 0), 0);
+    }
+    s.days_since_last = s.last_commit ? todayNum() - dayNum(s.last_commit) : null;
+  }
+  return data;
 }
 
-function calcScore(student) {
-  const { gaps, days_since_last } = student;
-  if (!gaps || gaps.length === 0) return 0;
-  const raw = gaps.reduce((sum, g) => sum + scoreGap(g), 0);
-  const historicalScore = Math.min(100, Math.round(raw));
-  return applyInactivityTaper(historicalScore, days_since_last);
+function periodStartNum() {
+  const firsts = DATA.students.filter(s => !s.error && s.active_days.length).map(s => dayNum(s.active_days[0]));
+  return firsts.length ? Math.min(...firsts) : todayNum();
 }
 
-// ── INACTIVITY TAPER ────────────────────────────────────────────────────────
-// The score above reflects the gaps *between* recorded commits, so it says
-// nothing about an ongoing silence after the last one. Previously that was
-// patched with a hard cliff (score capped at 20 once days_since_last hit 14),
-// which meant a 100 sat unchanged for 13 days then dropped to 20 overnight.
-//
-// This tapers it instead: no penalty for the first week of silence, then a
-// gradual slide toward the 20pt floor over the following two weeks. It only
-// ever pulls a score DOWN toward the floor — never below it, never above the
-// historical score — and it's recomputed fresh every time from
-// historicalScore + days_since_last, so nothing is permanently lost: the
-// moment the student commits again, days_since_last resets to 0 and the
-// taper lifts immediately.
-const TAPER_GRACE_DAYS = 7;  // no penalty through this many days of silence
-const TAPER_FLOOR      = 20; // score never tapers below this
-const TAPER_END_DAYS   = 21; // fully at the floor by this many days of silence
+// Coverage figures for one student as of day D (default: today, capped).
+function coverage(student, D = todayNum()) {
+  const start = periodStartNum();
+  const end = Math.min(D, dayNum(periodEnd()));
+  const nums = (student.active_days || []).map(dayNum).filter(n => n <= end);
+  const anchors = [start, ...nums];
 
-function applyInactivityTaper(historicalScore, daysSinceLast) {
-  if (daysSinceLast == null || daysSinceLast <= TAPER_GRACE_DAYS) return historicalScore;
-  if (daysSinceLast >= TAPER_END_DAYS) return Math.min(historicalScore, TAPER_FLOOR);
-  const t = (daysSinceLast - TAPER_GRACE_DAYS) / (TAPER_END_DAYS - TAPER_GRACE_DAYS);
-  const tapered = historicalScore - (historicalScore - TAPER_FLOOR) * t;
-  return Math.round(Math.min(historicalScore, tapered));
+  let covered = 0, run = 0, longestRun = 0, a = 0;
+  for (let d = start; d <= end; d++) {
+    while (a + 1 < anchors.length && anchors[a + 1] <= d) a++;
+    if (d - anchors[a] < ACTIVE_EVERY) { covered++; run++; } else run = 0;
+    longestRun = Math.max(longestRun, run);
+  }
+
+  // Longest gap in days, including period start → first commit and
+  // last commit → D.
+  const points = [...anchors, end];
+  let longestGap = 0;
+  for (let i = 1; i < points.length; i++) longestGap = Math.max(longestGap, points[i] - points[i - 1]);
+
+  const counted = Math.max(0, end - start + 1);
+  return {
+    covered, counted, lost: counted - covered, longestGap, currentRun: run, longestRun,
+    score: counted ? Math.round(covered / counted * 100) : 0
+  };
 }
+
+function calcScore(student) { return coverage(student).score; }
 
 // ── MILESTONES ────────────────────────────────────────────────────────────────
 
@@ -1084,7 +1050,7 @@ const MILESTONE_DEFS = [
   {
     id:    'on_a_roll',
     icon:  '🔥',
-    label: 'On a roll (4 consecutive weeks)',
+    label: 'On a roll (no lost days in 4 weeks)',
     check: s => isOnARoll(s)
   },
   {
@@ -1101,24 +1067,9 @@ const MILESTONE_DEFS = [
   },
 ];
 
-// Returns true if the student has committed at least once every 3 days
-// over the last 28 days (4 weeks). Checks that no 3-day window is empty.
+// True if none of the last 28 days was uncovered.
 function isOnARoll(student) {
-  if (!student.active_days || student.active_days.length === 0) return false;
-  const activeSet = new Set(student.active_days);
-  const today = new Date();
-
-  // Walk back 14 days in 3-day windows; every window must have at least one commit
-  for (let start = 0; start < 14; start += 3) {
-    let hasCommit = false;
-    for (let d = 0; d < 3; d++) {
-      const date = new Date(today);
-      date.setDate(today.getDate() - start - d);
-      if (activeSet.has(date.toISOString().slice(0, 10))) { hasCommit = true; break; }
-    }
-    if (!hasCommit) return false;
-  }
-  return true;
+  return coverage(student).currentRun >= 28;
 }
 
 // Returns array of earned milestone defs for a student.
@@ -1132,7 +1083,7 @@ function earnedMilestones(student) {
 // within the data we have — we use last_commit date as a proxy for recency,
 // limiting to students who committed in the last 30 days.
 function recentMilestones(students) {
-  const cutoff = new Date();
+  const cutoff = refNow();
   cutoff.setDate(cutoff.getDate() - 30);
   const items = [];
 
@@ -1150,59 +1101,17 @@ function recentMilestones(students) {
 
 // ── SORTING ───────────────────────────────────────────────────────────────────
 
-// Ranking = score (higher first), then these tie-breakers in order, none of
-// which depend on commit counts:
-//   1. average gap (lower)   — includes the silence since the last commit
-//   2. longest gap (lower)   — includes the silence since the last commit
-//   3. days since last commit (lower)
-//   4. name, alphabetical    — only when everything above is equal
-// Students with no commits sort after everyone else on criteria 1–3.
-const _tiebreakCache = new WeakMap();
-function tiebreakKeys(s) {
-  let k = _tiebreakCache.get(s);
-  if (k) return k;
-  const nums = activeDayNums(s);
-  if (!nums.length) {
-    k = { avg: Infinity, longest: Infinity, since: Infinity };
-  } else {
-    let longest = todayNum() - nums[nums.length - 1];
-    for (let i = 1; i < nums.length; i++) longest = Math.max(longest, nums[i] - nums[i - 1]);
-    k = { avg: s.avg_gap, longest, since: s.days_since_last };
-  }
-  _tiebreakCache.set(s, k);
-  return k;
-}
-
-const TIEBREAKS = [
-  { label: 'avg gap',     get: k => k.avg },
-  { label: 'longest gap', get: k => k.longest },
-  { label: 'last commit', get: k => k.since }
-];
-
-function compareTiebreaks(a, b) {
-  const ka = tiebreakKeys(a), kb = tiebreakKeys(b);
-  for (const t of TIEBREAKS) {
-    const x = t.get(ka), y = t.get(kb);
-    if (x !== y) return x < y ? -1 : 1;
-  }
-  return a.name.localeCompare(b.name);
-}
+// Higher score first, then shorter longest gap. Equal on both = shared rank.
+function compareCoverage(a, b) { return b.score - a.score || a.longestGap - b.longestGap; }
 
 function sortStudents(students) {
-  return [...students].sort((a, b) => {
-    const sa = calcScore(a), sb = calcScore(b);
-    if (sb !== sa) return sb - sa;
-    return compareTiebreaks(a, b);
-  });
+  return [...students].sort((a, b) =>
+    compareCoverage(coverage(a), coverage(b)) || a.name.localeCompare(b.name));
 }
 
-// Label of the first criterion that separates two students with equal scores.
-function tiebreakReason(a, b) {
-  const ka = tiebreakKeys(a), kb = tiebreakKeys(b);
-  for (const t of TIEBREAKS) {
-    if (t.get(ka) !== t.get(kb)) return t.label;
-  }
-  return 'alphabetical order';
+function sharedRank(student, students, D) {
+  const own = coverage(student, D);
+  return 1 + students.filter(o => compareCoverage(coverage(o, D), own) < 0).length;
 }
 
 // ── THEME ─────────────────────────────────────────────────────────────────────
@@ -1294,7 +1203,7 @@ function buildHeatmap(students) {
       const cell = document.createElement('div');
       cell.className = 'day-cell';
       cell.style.background = cellColor(val, maxVal);
-      cell.title = `${key}: ${val} commit${val !== 1 ? 's' : ''}`;
+      cell.title = `${key}: ${val} active student${val !== 1 ? 's' : ''}`;
       col.appendChild(cell);
 
       if (d === 0) {
@@ -1340,12 +1249,39 @@ function buildTicker(students) {
 
 // ── LEADERBOARD ───────────────────────────────────────────────────────────────
 
-function buildActivityStrip(last30) {
-  return (last30 || []).map(d => {
-    const on = d.count > 0;
-    const title = `${d.date}${on ? ': ' + d.count + ' commit' + (d.count !== 1 ? 's' : '') : ''}`;
-    return `<div class="abox ${on ? 'abox-on' : 'abox-off'}" title="${title}"></div>`;
-  }).join('');
+// Same graph as the panel's commit history, with STRIP_DAYS days per column.
+const STRIP_DAYS = 4;
+
+// on = commit, off = covered without a commit, danger = lost day.
+function dayCategories(nums, today) {
+  const cat = new Map(), hits = new Set(nums);
+  let anchor = periodStartNum();
+  for (let d = anchor; d <= today; d++) {
+    if (hits.has(d)) anchor = d;
+    cat.set(d, hits.has(d) ? 'on' : d - anchor >= ACTIVE_EVERY ? 'danger' : 'off');
+  }
+  return cat;
+}
+
+function dayCell(n, c) {
+  return `<div class="day-cell hc-${c}" title="${fmtDayNum(n, true)}: ${c === 'on' ? 'committed' : 'no commit'}"></div>`;
+}
+
+function buildActivityStrip(s) {
+  const first = periodStartNum(), today = todayNum();
+  const cat = dayCategories(activeDayNums(s), today);
+  let cols = '', months = '', lastMonth = -1;
+  for (let col = first; col <= today; col += STRIP_DAYS) {
+    let cells = '', label = '';
+    for (let n = col; n < col + STRIP_DAYS && n <= today; n++) {
+      const month = new Date(n * DAY_MS).getUTCMonth();
+      if (month !== lastMonth) { label = MONTH_NAMES[month]; lastMonth = month; }
+      cells += dayCell(n, cat.get(n));
+    }
+    months += `<div class="month-label">${label}</div>`;
+    cols += `<div class="week-col">${cells}</div>`;
+  }
+  return `<div class="month-row">${months}</div><div class="heatmap-grid">${cols}</div>`;
 }
 
 function buildLeaderboard(students) {
@@ -1362,18 +1298,21 @@ function buildLeaderboard(students) {
     const avatarHtml = s.avatar_url
       ? `<img src="${s.avatar_url}" alt="${s.name}">`
       : initials;
-    const score = calcScore(s);
-    const strip = buildActivityStrip(s.last30);
+    const cov = coverage(s);
+    const score = cov.score;
+    const rank = sharedRank(s, sorted);
+    const strip = buildActivityStrip(s);
     const onARoll = isOnARoll(s);
     const milestones = earnedMilestones(s);
 
+    const sameScore = sorted.filter(o => o !== s && calcScore(o) === score);
     let tieLabel = '';
-    if (i < sorted.length - 1 && calcScore(sorted[i + 1]) === score) {
-      const reason = tiebreakReason(s, sorted[i + 1]);
-      tieLabel = `ranked by ${reason}`;
+    if (sameScore.length) {
+      tieLabel = sameScore.some(o => coverage(o).longestGap === cov.longestGap)
+        ? 'shared rank' : 'ranked by longest gap';
     }
 
-    const primaryMeta = `streak ${s.current_streak}d · ${s.total_commits ?? s.commits_30} commits total`;
+    const primaryMeta = `${cov.covered}/${cov.counted} days covered · longest gap ${cov.longestGap}d · ${s.total_commits} commits`;
 
     const rollTag = onARoll ? '<span class="on-a-roll">on a roll 🔥</span>' : '';
 
@@ -1398,9 +1337,9 @@ function buildLeaderboard(students) {
       : s.name;
 
     const row = document.createElement('div');
-    row.className = `rank-row${i === 0 ? ' rank-1' : ''}${onARoll ? ' on-a-roll-row' : ''}`;
+    row.className = `rank-row${rank === 1 ? ' rank-1' : ''}${onARoll ? ' on-a-roll-row' : ''}`;
     row.innerHTML = `
-      <span class="rank-num">${i + 1}</span>
+      <span class="rank-num">${rank}</span>
       <div class="avatar" style="background:${s.avatar_url ? 'transparent' : bg};color:${fg}">${avatarHtml}</div>
       <div>
         <div class="user-name">${nameHtml}${rollTag}</div>
@@ -1408,10 +1347,9 @@ function buildLeaderboard(students) {
         ${secondaryMeta}
       </div>
       <div class="strip-wrapper">
-        <div class="activity-strip">${strip}</div>
+        ${strip}
         <div class="strip-label-row">
-          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted)">last 30d</span>
-          <span class="info-icon" tabindex="0" data-tooltip="Shows which days you committed — filled means at least one commit that day. Extra commits on the same day don't add extra score.">ⓘ</span>
+          <span class="info-icon" tabindex="0" data-tooltip="Reads top to bottom, then left to right: 4 days per column. An active day covers 10 days; red days are lost.">ⓘ</span>
         </div>
       </div>
       <div class="score-block">
@@ -1457,55 +1395,9 @@ function buildLeaderboard(students) {
   });
 
   document.getElementById('scoring-note').innerHTML =
-    'Score: 100 pts over 90 days. Full points for gaps ≤7 days · partial (8–10d) · zero (11d+) · score tapers toward a 20-pt floor after a week of silence. ' +
-    '<button type="button" class="how-scores-link" onclick="openScoringModal()">How scores work →</button>';
-}
-
-// ── BADGES ────────────────────────────────────────────────────────────────────
-
-function buildBadges(students) {
-  const valid = students.filter(s => !s.error);
-  if (!valid.length) return;
-
-  // Reuse the same tiebreak chain as the leaderboard (score → avg gap →
-  // longest gap → last commit → name) so "Top score" agrees with whoever sits
-  // at #1 on the board — a bare sort on score alone leaves ties broken by
-  // original array order (i.e. config.json order), not merit.
-  const scored  = valid.map(s => ({ ...s, score: calcScore(s) }));
-  const byScore = sortStudents(scored)[0];
-
-  // Same problem for streak: a plain sort on current_streak alone lets ties
-  // fall back to array order. Ties use the leaderboard's tie-breakers.
-  const byStreak = [...valid]
-    .filter(s => s.current_streak >= 2)
-    .sort((a, b) => {
-      if (b.current_streak !== a.current_streak) return b.current_streak - a.current_streak;
-      return compareTiebreaks(a, b);  // avg gap → longest gap → last commit → name
-    })[0];
-
-  const byGap    = [...valid].filter(s => s.avg_gap > 0).sort(compareTiebreaks)[0];
-
-  const badges = [
-    { label: 'Top score',      name: byScore.name,  val: `${byScore.score} pts`, url: byScore.repo_url },
-    { label: 'Current streak', name: byStreak ? byStreak.name : '—', val: byStreak ? `${byStreak.current_streak} days` : '—', url: byStreak ? byStreak.repo_url : null },
-    { label: 'Best avg gap',   name: byGap ? byGap.name : '—', val: byGap ? `every ${byGap.avg_gap}d` : '—', url: byGap ? byGap.repo_url : null }
-  ];
-
-  const el = document.getElementById('badges');
-  el.innerHTML = '';
-  badges.forEach(b => {
-    const card = document.createElement('div');
-    card.className = 'badge-card';
-    const nameHtml = b.url
-      ? `<a class="repo-link" href="${b.url}" target="_blank" rel="noopener">${b.name}</a>`
-      : b.name;
-    card.innerHTML = `
-      <div class="badge-label">${b.label}</div>
-      <div class="badge-name">${nameHtml}</div>
-      <div class="badge-val">${b.val}</div>
-    `;
-    el.appendChild(card);
-  });
+    `Score: share of days from ${fmtDayNum(periodStartNum(), true)} to ${fmtDayNum(dayNum(periodEnd()), true)} covered by being active every ${ACTIVE_EVERY} days. Ties: shortest longest gap. ` +
+    '<button type="button" class="how-scores-link" onclick="openScoringModal()">How scores work →</button>' +
+    '<div class="hist-legend"><span><i class="hc-on"></i>commit</span><span><i class="hc-off"></i>no commit</span><span><i class="hc-danger"></i>day lost</span></div>';
 }
 
 // ── ALERTS ────────────────────────────────────────────────────────────────────
@@ -1515,36 +1407,29 @@ function buildAlerts(students) {
   el.innerHTML = '';
 
   const late = students
-    .filter(s => !s.error && s.last_commit !== null && s.days_since_last >= 10)
-    .sort((a, b) => b.days_since_last - a.days_since_last);
+    .filter(s => !s.error && (s.last_commit === null || s.days_since_last >= 8))
+    .sort((a, b) => (b.days_since_last ?? Infinity) - (a.days_since_last ?? Infinity));
 
   if (!late.length) {
-    el.innerHTML = '<div class="all-good">Everyone has written within the last 10 days.</div>';
+    el.innerHTML = '<div class="all-good">Everyone has committed within the last 7 days.</div>';
     return;
   }
 
+  const closed = todayNum() === dayNum(periodEnd());
   late.forEach(s => {
     const d = s.days_since_last;
-    const historicalScore = (s.gaps && s.gaps.length)
-      ? Math.min(100, Math.round(s.gaps.reduce((sum, g) => sum + scoreGap(g), 0)))
-      : 0;
-    const currentScore = calcScore(s);
-    const isTapering = currentScore < historicalScore;  // taper is actually biting
-    const isDanger    = d >= TAPER_END_DAYS && isTapering;
-    const row = document.createElement('div');
-    row.className = `alert-row ${isDanger ? 'danger' : 'warn'}`;
-    const msg = isDanger
-      ? `score held at floor (${currentScore})`
-      : isTapering
-        ? `score tapering — now ${currentScore} (was ${historicalScore})`
-        : `no commit in over a week`;
+    const c = coverage(s);
+    const isDanger = d === null || d >= ACTIVE_EVERY;
+    const when = d === null ? 'no commit' : `${d}d ${closed ? 'before end' : 'ago'}`;
     const nameHtml = s.repo_url
       ? `<a class="repo-link" href="${s.repo_url}" target="_blank" rel="noopener">${s.name}</a>`
       : s.name;
+    const row = document.createElement('div');
+    row.className = `alert-row ${isDanger ? 'danger' : 'warn'}`;
     row.innerHTML = `
-      <span class="${isDanger ? 'alert-days-danger' : 'alert-days-warn'}">${d}d ago</span>
+      <span class="${isDanger ? 'alert-days-danger' : 'alert-days-warn'}">${when}</span>
       <span class="alert-who">${nameHtml}</span>
-      <span class="alert-msg" style="font-family:'JetBrains Mono',monospace;color:${isDanger ? 'var(--danger)' : 'var(--muted)'}">${msg}</span>
+      <span class="alert-msg">${c.lost} day${c.lost !== 1 ? 's' : ''} lost</span>
     `;
     el.appendChild(row);
   });
@@ -1556,7 +1441,6 @@ function buildAlerts(students) {
 // Day numbers are UTC-based integers (days since epoch) to avoid DST drift.
 
 const DAY_MS = 86400000;
-const HISTORY_WINDOW_DAYS = 90;  // matches the "100 pts over 90 days" scoring note
 const WEEKDAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 
 function dayNum(str) {
@@ -1564,7 +1448,7 @@ function dayNum(str) {
   return Date.UTC(y, m - 1, d) / DAY_MS;
 }
 function todayNum() {
-  const n = new Date();
+  const n = refNow();
   return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / DAY_MS;
 }
 function weekStartNum(n) { return n - ((n + 3) % 7); }  // Monday of that week
@@ -1581,19 +1465,8 @@ function activeDayNums(s) {
   return [...new Set((s.active_days || []).map(dayNum))].sort((a, b) => a - b);
 }
 
-// Score as it would have been on day D, using the same rules as calcScore():
-// gaps between active days inside a trailing 90-day window + inactivity taper.
-function scoreAtDay(nums, D) {
-  let hi = 0;
-  while (hi < nums.length && nums[hi] <= D) hi++;
-  if (hi === 0) return 0;
-  let raw = 0, i = hi - 1;
-  while (i > 0 && nums[i - 1] >= D - HISTORY_WINDOW_DAYS) {
-    raw += scoreGap(nums[i] - nums[i - 1]);
-    i--;
-  }
-  return applyInactivityTaper(Math.min(100, Math.round(raw)), D - nums[hi - 1]);
-}
+// Score as it stood on day D, under the same rules.
+function scoreAtDay(student, D) { return coverage(student, D).score; }
 
 // Weekly score + rank for every student, computed once on first use.
 // The final sample (today) uses the live leaderboard values so the last point
@@ -1604,32 +1477,17 @@ function getTeamHistory() {
   const valid = DATA.students.filter(s => !s.error);
   const nums = new Map(valid.map(s => [s, activeDayNums(s)]));
   const today = todayNum();
-  const firsts = valid.map(s => nums.get(s)[0]).filter(n => n !== undefined);
-
-  const samples = [];
-  if (firsts.length) {
-    for (let d = weekStartNum(Math.min(...firsts)) + 6; d < today; d += 7) samples.push(d);
-  }
-  samples.push(today);
+  const samples = [today];
+  for (let d = today - 7; d >= periodStartNum(); d -= 7) samples.unshift(d);
   const last = samples.length - 1;
 
   const ranked = sortStudents(valid);
   const scores = new Map();
   valid.forEach(s => {
-    const arr = samples.map(d => scoreAtDay(nums.get(s), d));
-    arr[last] = calcScore(s);
-    scores.set(s, arr);
+    scores.set(s, samples.map(d => scoreAtDay(s, d)));
   });
 
-  const ranks = new Map(valid.map(s => [s, []]));
-  samples.forEach((_, i) => {
-    valid.forEach(s => {
-      const sc = scores.get(s)[i];
-      ranks.get(s)[i] = i === last
-        ? ranked.indexOf(s) + 1
-        : 1 + valid.filter(o => scores.get(o)[i] > sc).length;
-    });
-  });
+  const ranks = new Map(valid.map(s => [s, samples.map(d => sharedRank(s, valid, d))]));
 
   TEAM_HISTORY = { valid, nums, samples, scores, ranks, ranked };
   return TEAM_HISTORY;
@@ -1659,19 +1517,8 @@ function lineChart({ dates, values, labels, yMin, yMax, invert, ticks, cls }) {
 }
 
 function buildCalendar(nums, today) {
-  const first = nums[0];
-  // Category per day: on = commit; warn/danger = quiet day inside a gap that
-  // earns partial (8–10d) / zero (11d+) points; off = ordinary quiet day.
-  const cat = new Map();
-  for (let i = 0; i < nums.length; i++) {
-    cat.set(nums[i], 'on');
-    const next = nums[i + 1];
-    const end = next !== undefined ? next - 1 : today;
-    for (let d = nums[i] + 1; d <= end; d++) {
-      const len = next !== undefined ? next - nums[i] : d - nums[i];
-      cat.set(d, len >= 11 ? 'danger' : len >= 8 ? 'warn' : 'off');
-    }
-  }
+  const first = periodStartNum();
+  const cat = dayCategories(nums, today);
 
   const ws0 = weekStartNum(first);
   const weeks = (weekStartNum(today) - ws0) / 7 + 1;
@@ -1688,8 +1535,7 @@ function buildCalendar(nums, today) {
         cells += '<div class="day-cell day-cell-empty"></div>';
         continue;
       }
-      const c = cat.get(n);
-      cells += `<div class="day-cell hc-${c}" title="${fmtDayNum(n, true)}: ${c === 'on' ? 'committed' : 'no commit'}"></div>`;
+      cells += dayCell(n, cat.get(n));
     }
     cols += `<div class="week-col">${cells}</div>`;
   }
@@ -1703,31 +1549,12 @@ function buildCalendar(nums, today) {
     <div class="hist-legend">
       <span><i class="hc-on"></i>commit</span>
       <span><i class="hc-off"></i>no commit</span>
-      <span><i class="hc-warn"></i>inside 8–10d gap (partial pts)</span>
-      <span><i class="hc-danger"></i>inside 11d+ gap (zero pts)</span>
+      <span><i class="hc-danger"></i>day lost (over 10 days since last commit)</span>
     </div>`;
 }
 
 function studentStats(s, nums, today) {
   const first = nums[0], last = nums[nums.length - 1];
-  let longestRun = 1, run = 1, longestGap = 0, gapSum = 0;
-  for (let i = 1; i < nums.length; i++) {
-    const g = nums[i] - nums[i - 1];
-    run = g === 1 ? run + 1 : 1;
-    longestRun = Math.max(longestRun, run);
-    longestGap = Math.max(longestGap, g);
-    gapSum += g;
-  }
-  // The silence from the last commit until today is a gap too. Without it, a
-  // student who committed twice and then stopped would show excellent gap
-  // stats. Same convention as calcAvgGap() in fetch-commits.js.
-  let gapCount = nums.length - 1;
-  const ongoing = today - last;
-  if (ongoing > 0) {
-    longestGap = Math.max(longestGap, ongoing);
-    gapSum += ongoing;
-    gapCount++;
-  }
   const weekdays = Array(7).fill(0);
   nums.forEach(n => weekdays[(n + 3) % 7]++);
   const bestDay = weekdays.indexOf(Math.max(...weekdays));
@@ -1737,12 +1564,7 @@ function studentStats(s, nums, today) {
   return {
     first, last, span,
     activeDays: nums.length,
-    activePct: Math.round(nums.length / span * 100),
-    activeWeeks, totalWeeks,
-    weekPct: Math.round(activeWeeks / totalWeeks * 100),
-    longestRun,
-    longestGap: gapCount > 0 ? longestGap : null,
-    avgGap: gapCount > 0 ? gapSum / gapCount : null,
+    activePct: Math.round(nums.length / (today - periodStartNum() + 1) * 100),
     bestDay: WEEKDAY_NAMES[bestDay],
     bestDayCount: weekdays[bestDay]
   };
@@ -1769,54 +1591,45 @@ function getTeamMedians() {
   const today = todayNum();
   const rows = H.valid
     .filter(s => H.nums.get(s).length)
-    .map(s => ({ s, st: studentStats(s, H.nums.get(s), today), score: calcScore(s) }));
-  const collect = f => rows.map(f).filter(v => v !== null && v !== undefined && !isNaN(v));
-  const fields = {
-    score:      r => r.score,
-    activeDays: r => r.st.activeDays,
-    activePct:  r => r.st.activePct,
-    commits30:  r => r.s.commits_30,
-    avgGap:     r => r.st.avgGap,
-    longestGap: r => r.st.longestGap
+    .map(s => ({ s, st: studentStats(s, H.nums.get(s), today), c: coverage(s) }));
+  const pick = f => median(rows.map(f));
+  TEAM_MEDIANS = {
+    n: rows.length,
+    score:      pick(r => r.c.score),
+    covered:    pick(r => r.c.covered),
+    activeDays: pick(r => r.st.activeDays),
+    longestGap: pick(r => r.c.longestGap)
   };
-  // vals[key] = every student's value for that metric (used for medians and ranks)
-  const vals = {};
-  const med = {};
-  for (const [key, f] of Object.entries(fields)) {
-    vals[key] = collect(f);
-    med[key] = median(vals[key]);
-  }
-  TEAM_MEDIANS = { n: rows.length, vals, ...med };
   return TEAM_MEDIANS;
+}
+
+// Position of this student on one metric among students with commits.
+// Equal values share a position. Score uses the leaderboard rank.
+function metricRank(s, label, hi) {
+  const H = getTeamHistory();
+  const group = H.valid.filter(o => H.nums.get(o).length);
+  if (label === 'Score') return `${sharedRank(s, group)} of ${group.length}`;
+  const value = o => label === 'Days covered' ? coverage(o).covered
+    : label === 'Longest gap' ? coverage(o).longestGap
+    : H.nums.get(o).length;
+  const own = value(s);
+  const ahead = group.filter(o => hi ? value(o) > own : value(o) < own).length;
+  return `${ahead + 1} of ${group.length}`;
 }
 
 function buildComparison(s, st, score) {
   const M = getTeamMedians();
   if (M.n < 2) return '<p class="modal-note">Comparison needs at least two students with commits.</p>';
   const defs = [
-    { key: 'score',      label: 'Score',            v: score,          m: M.score,      hi: true,  dec: 0, unit: '' },
-    { key: 'activeDays', label: 'Active days',      v: st.activeDays,  m: M.activeDays, hi: true,  dec: 0, unit: '' },
-    { key: 'activePct',  label: 'Active-day share', v: st.activePct,   m: M.activePct,  hi: true,  dec: 0, unit: '%' },
-    { key: 'commits30',  label: 'Commits (30d)',    v: s.commits_30,   m: M.commits30,  hi: true,  dec: 0, unit: '' },
-    { key: 'avgGap',     label: 'Average gap',      v: st.avgGap,      m: M.avgGap,     hi: false, dec: 1, unit: 'd' },
-    { key: 'longestGap', label: 'Longest gap',      v: st.longestGap,  m: M.longestGap, hi: false, dec: 0, unit: 'd' }
+    { label: 'Score',         v: score,                  m: M.score,      hi: true,  dec: 0, unit: '' },
+    { label: 'Days covered',  v: coverage(s).covered,    m: M.covered,    hi: true,  dec: 0, unit: '' },
+    { label: 'Active days',   v: st.activeDays,          m: M.activeDays, hi: true,  dec: 0, unit: '' },
+    { label: 'Longest gap',   v: coverage(s).longestGap, m: M.longestGap, hi: false, dec: 0, unit: 'd' }
   ];
-  // Competition ranking on displayed precision: 1 + number of students strictly
-  // better; equal values share the better rank (marked "tied").
-  const rankOf = d => {
-    const r = x => +x.toFixed(d.dec);
-    const all = M.vals[d.key];
-    const mine = r(d.v);
-    const better = all.filter(o => d.hi ? r(o) > mine : r(o) < mine).length;
-    const same = all.filter(o => r(o) === mine).length;
-    return { rank: better + 1, total: all.length, tied: same > 1 };
-  };
   const rows = defs.map(d => {
     if (d.v == null || d.m == null) {
       return `<tr><td>${d.label}</td><td>—</td><td>${d.m == null ? '—' : +d.m.toFixed(d.dec) + d.unit}</td><td>—</td><td>—</td></tr>`;
     }
-    const rk = rankOf(d);
-    const rankCell = `<td class="${rk.rank === 1 ? 'ok' : ''}">${rk.rank} / ${rk.total}${rk.tied ? ' tied' : ''}</td>`;
     const diff = d.v - d.m;
     let cls = '', txt = 'at median';
     if (Math.abs(diff) >= Math.pow(10, -d.dec) / 2) {
@@ -1825,12 +1638,13 @@ function buildComparison(s, st, score) {
       txt = `${diff > 0 ? '+' : '−'}${Math.abs(diff).toFixed(d.dec)}${d.unit} · ${good ? 'better' : 'worse'}`;
     }
     return `<tr><td>${d.label}</td><td>${+d.v.toFixed(d.dec)}${d.unit}</td>` +
-           `<td>${+d.m.toFixed(d.dec)}${d.unit}</td><td class="${cls}">${txt}</td>${rankCell}</tr>`;
+           `<td>${+d.m.toFixed(d.dec)}${d.unit}</td><td class="${cls}">${txt}</td>` +
+           `<td>${metricRank(s, d.label, d.hi)}</td></tr>`;
   }).join('');
   return `<table class="modal-table">
       <thead><tr><th>Metric</th><th>This student</th><th>Team median</th><th>Difference</th><th>Rank</th></tr></thead>
       <tbody>${rows}</tbody></table>
-    <div class="hist-compare-note">Median of ${M.n} students with commits (includes this student). Rank 1 = best (for gaps, the lowest); ties share the better rank. Gaps include the time since each student's last commit.</div>`;
+    <div class="hist-compare-note">Median of ${M.n} students with commits (includes this student). Lower gaps are better.</div>`;
 }
 
 // ── BAR CHARTS (commits per week, time of day) ────────────────────────────────
@@ -1911,7 +1725,8 @@ function openHistory(s) {
   const H = getTeamHistory();
   const nums = H.nums.get(s) || activeDayNums(s);
   const today = todayNum();
-  const rank = H.ranked.indexOf(s) + 1;
+  const rank = sharedRank(s, H.valid);
+  const cov = coverage(s);
   const score = calcScore(s);
   const avColors = pal().av;
   const [bg, fg] = avColors[DATA.students.indexOf(s) % avColors.length];
@@ -1931,18 +1746,19 @@ function openHistory(s) {
     body.innerHTML = '<p class="modal-note">No commits recorded yet.</p>';
   } else {
     const st = studentStats(s, nums, today);
-    const ago = n => n === 0 ? 'today' : `${n} day${n !== 1 ? 's' : ''} ago`;
+    const closed = todayNum() === dayNum(periodEnd());
+    const ago = n => n === 0 ? (closed ? 'on the last scored day' : 'today')
+      : `${n} day${n !== 1 ? 's' : ''} ${closed ? 'before period end' : 'ago'}`;
     const cards = [
       statCard('Rank', `#${rank}`, `of ${H.valid.length} · score ${score}`),
       statCard('First commit', fmtDayNum(st.first, true), ago(today - st.first)),
       statCard('Last commit', fmtDayNum(st.last, true), ago(today - st.last)),
-      statCard('Active days', st.activeDays, `${st.activePct}% of ${st.span} days`),
+      statCard('Active days', st.activeDays, `${st.activePct}% of the period`),
       statCard('Total commits', s.total_commits ?? '—',
         s.total_commits ? `${(s.total_commits / st.activeDays).toFixed(1)} per active day` : ''),
-      statCard('Active weeks', `${st.activeWeeks} / ${st.totalWeeks}`, `${st.weekPct}% of weeks`),
-      statCard('Longest run', `${st.longestRun}d`, 'consecutive days'),
-      statCard('Longest gap', st.longestGap === null ? '—' : `${st.longestGap}d`, 'incl. since last commit'),
-      statCard('Average gap', st.avgGap === null ? '—' : `${st.avgGap.toFixed(1)}d`, 'incl. since last commit'),
+      statCard('Days covered', `${cov.covered} / ${cov.counted}`, `${cov.lost} lost`),
+      statCard('Longest covered run', `${cov.longestRun}d`, 'no lost days'),
+      statCard('Longest gap', `${cov.longestGap}d`, 'includes start and end'),
       statCard('Busiest weekday', st.bestDay, `${st.bestDayCount} active day${st.bestDayCount !== 1 ? 's' : ''}`)
     ].join('');
 
@@ -1970,7 +1786,7 @@ function openHistory(s) {
       <div class="hist-stats">${cards}</div>
       <div class="hist-section-title">Compared with team median</div>
       ${buildComparison(s, st, score)}
-      <div class="hist-section-title">Commit history · ${fmtDayNum(st.first, true)} to today</div>
+      <div class="hist-section-title">Commit history · ${fmtDayNum(periodStartNum(), true)} to ${fmtDayNum(today, true)}</div>
       ${buildCalendar(nums, today)}
       <div class="hist-section-title">${weekly.title}</div>
       ${weekly.html}
@@ -1981,8 +1797,7 @@ function openHistory(s) {
       <div class="hist-section-title">Time of day</div>
       ${buildHourChart(s)}
       <div class="hist-note">Score and rank history is reconstructed from commit dates at weekly intervals
-      (trailing ${HISTORY_WINDOW_DAYS}-day window, same scoring rules); the last point is the live value.
-      Ties in past weeks share the better rank.</div>`;
+      (same scoring rules); the last point is the current value. Equal score and longest gap share a rank.</div>`;
   }
 
   document.getElementById('history-modal-overlay').classList.add('open');
@@ -2044,10 +1859,11 @@ async function init() {
         `updated ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
     }
 
+    prepareData(DATA);
+
     buildHeatmap(DATA.students);
     buildTicker(DATA.students);
     buildLeaderboard(DATA.students);
-    buildBadges(DATA.students);
     buildAlerts(DATA.students);
 
     document.getElementById('loading').style.display = 'none';
