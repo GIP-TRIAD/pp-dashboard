@@ -137,11 +137,12 @@
       border-radius: 8px;
       padding: 1.5rem;
       display: flex;
-      gap: 1.5rem;
-      align-items: flex-start;
+      flex-direction: column;
+      gap: 1.25rem;
     }
 
-    .heatmap-main { flex: 0 0 auto; overflow-x: auto; }
+    .team-top { display: flex; gap: 1.25rem; align-items: stretch; }
+    .heatmap-main { flex: 0 1 auto; min-width: 0; overflow-x: auto; }
 
     .month-row { display: flex; gap: 3px; margin-bottom: 4px; }
 
@@ -175,19 +176,21 @@
 
     /* ── MILESTONE TICKER ── */
     .milestone-ticker {
-      flex: 0 0 150px;
-      min-width: 120px;
-      height: 120px;
+      flex: 1 1 0;
+      min-width: 140px;
       overflow: hidden;
       position: relative;
-      border-left: 1px solid var(--border);
-      padding-left: 1.25rem;
+      border-right: 1px solid var(--border);
+      padding-right: 1.25rem;
     }
 
     .ticker-inner {
-      display: flex;
-      flex-direction: column;
+      position: absolute;   /* the graph, not the list, sets the height */
+      left: 0; right: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
       gap: 10px;
+      padding-bottom: 10px;   /* equals the gap, for a seamless loop */
       animation: tickerScroll linear infinite;
     }
 
@@ -197,19 +200,34 @@
     }
 
     .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
       color: var(--muted);
       line-height: 1.4;
-      flex-shrink: 0;
     }
 
-    .ticker-item strong {
-      color: var(--text);
-      font-weight: 500;
+    .ticker-item strong { display: block; color: var(--text); font-weight: 500; }
+
+    .ticker-shield {
+      flex: 0 0 34px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 4px;
+      font-size: 16px;
+      background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+      clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
     }
 
-    .ticker-item .ticker-icon { font-size: 13px; }
+    .ticker-shield.perfect { background: color-mix(in srgb, #8b5cf6 35%, var(--surface)); }
+    .ticker-shield.gold    { background: color-mix(in srgb, #e0a800 40%, var(--surface)); }
+    .ticker-shield.silver  { background: color-mix(in srgb, #8a94a6 40%, var(--surface)); }
+    .ticker-shield.bronze  { background: color-mix(in srgb, #b06a2c 40%, var(--surface)); }
 
     .ticker-empty {
       font-family: 'JetBrains Mono', monospace;
@@ -424,31 +442,9 @@
     .alert-days-danger { color: var(--danger); min-width: 64px; }
     .alert-who { color: var(--muted); }
 
-    /* ── ALERTS PANEL (top panel, right of the ticker) ── */
-    .alerts-panel {
-      flex: 1 1 200px;
-      min-width: 0;
-      align-self: stretch;
-      border-left: 1px solid var(--border);
-      padding-left: 1.25rem;
-    }
-
-    /* Same height as the milestone ticker; only the list inside scrolls,
-       the "Alerts" title stays put. */
-    .alerts-viewport {
-      height: 120px;
-      overflow: hidden;
-    }
-
-    /* Applied by JS only when the alerts overflow the viewport. The bottom
-       padding equals the flex gap so the duplicated list loops seamlessly
-       at translateY(-50%). */
-    .alerts-viewport .alert-list.scrolling {
-      padding-bottom: 6px;
-      animation: tickerScroll linear infinite;
-    }
-
-    .alerts-viewport:hover .alert-list.scrolling { animation-play-state: paused; }
+    /* ── ALERTS PANEL (below the ticker and team graph) ── */
+    .alerts-panel { border-top: 1px solid var(--border); padding-top: 1rem; }
+    .alerts-panel .alert-list { flex-direction: row; flex-wrap: wrap; }
 
     .alerts-panel-title {
       font-family: 'JetBrains Mono', monospace;
@@ -470,38 +466,11 @@
     .alerts-panel .alert-days-warn,
     .alerts-panel .alert-days-danger { min-width: 0; }
 
-    .alerts-panel .alert-msg { flex-basis: 100%; font-size: 11px; }
+    .alerts-panel .alert-msg { font-size: 11px; }
 
     .alerts-panel .all-good { padding: 0; }
+    .period-over { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--warn); }
 
-    @media (max-width: 760px) {
-      .heatmap-wrap { flex-wrap: wrap; }
-      .alerts-panel {
-        flex-basis: 100%;
-        border-left: none;
-        padding-left: 0;
-        border-top: 1px solid var(--border);
-        padding-top: 1rem;
-      }
-    }
-
-    .all-good {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      color: var(--accent);
-      padding: 10px 0;
-    }
-
-    .error-note {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: var(--danger);
-      padding: 8px 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-bottom: 6px;
-    }
 
     /* ── SCORING NOTE ── */
     .scoring-note {
@@ -795,27 +764,27 @@
     <div class="section">
       <div class="section-title" id="heatmap-title">Team activity</div>
       <div class="heatmap-wrap">
-        <div class="heatmap-main">
-          <div class="month-row" id="month-labels"></div>
-          <div class="heatmap-grid" id="heatmap"></div>
-          <div class="legend">
-            <span>less</span>
-            <div class="legend-cell" id="lc1"></div>
-            <div class="legend-cell" id="lc2"></div>
-            <div class="legend-cell" id="lc3"></div>
-            <div class="legend-cell" id="lc4"></div>
-            <div class="legend-cell" id="lc5"></div>
-            <span>more</span>
+        <div class="team-top">
+          <div class="milestone-ticker" id="milestone-ticker">
+            <div class="ticker-inner" id="ticker-inner"></div>
           </div>
-        </div>
-        <div class="milestone-ticker" id="milestone-ticker">
-          <div class="ticker-inner" id="ticker-inner"></div>
+          <div class="heatmap-main">
+            <div class="month-row" id="month-labels"></div>
+            <div class="heatmap-grid" id="heatmap"></div>
+            <div class="legend">
+              <span>less</span>
+              <div class="legend-cell" id="lc1"></div>
+              <div class="legend-cell" id="lc2"></div>
+              <div class="legend-cell" id="lc3"></div>
+              <div class="legend-cell" id="lc4"></div>
+              <div class="legend-cell" id="lc5"></div>
+              <span>more</span>
+            </div>
+          </div>
         </div>
         <div class="alerts-panel">
           <div class="alerts-panel-title">Alerts</div>
-          <div class="alerts-viewport">
-            <div class="alert-list" id="alerts"></div>
-          </div>
+          <div class="alert-list" id="alerts"></div>
         </div>
       </div>
     </div>
@@ -854,6 +823,12 @@
         <span><i class="hc-cov"></i>covered, no commit</span>
         <span><i class="hc-danger"></i>lost</span>
       </div>
+      <h3>Badges</h3>
+      <ul class="modal-list">
+        <li>👑 100 points · 🥇 90+ · 🥈 80+ · 🥉 70+ · ⭐ 50+ (highest one only)</li>
+        <li>🛡️ No gap over 14 days</li>
+        <li>🔥 No lost days in the last 4 weeks</li>
+      </ul>
       <h3>Ties</h3>
       <p>The shorter longest gap ranks higher. Equal results share a rank.</p>
     </div>
@@ -916,11 +891,6 @@ function closeScoringModalOnEsc(e) {
 <script>
 
 const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-// Fixed heatmap period (inclusive, YYYY-MM-DD). Does not move with the current
-// date. Can be overridden by "heatmap_start" / "heatmap_end" in data.json.
-const HEATMAP_START = '2026-09-01';
-const HEATMAP_END   = '2026-12-31';
 
 // Last scored day (inclusive). data.json "period_end" overrides it.
 const PERIOD_END = '2026-12-23';
@@ -1020,6 +990,18 @@ function calcScore(student) { return coverage(student).score; }
 
 // ── MILESTONES ────────────────────────────────────────────────────────────────
 
+const SCORE_TIERS = [   // highest first
+  { min: 100, key: 'perfect', icon: '👑', name: 'Perfect', label: 'Perfect score: 100 points' },
+  { min: 90,  key: 'gold',    icon: '🥇', name: 'Gold',    label: 'Gold: 90 points or more' },
+  { min: 80,  key: 'silver',  icon: '🥈', name: 'Silver',  label: 'Silver: 80 points or more' },
+  { min: 70,  key: 'bronze',  icon: '🥉', name: 'Bronze',  label: 'Bronze: 70 points or more' },
+  { min: 50,  key: 'star',    icon: '⭐', name: 'Halfway', label: 'Halfway: 50 points or more' }
+];
+function scoreTier(student) {
+  const score = calcScore(student);
+  return SCORE_TIERS.find(t => score >= t.min) || null;
+}
+
 // Definition of all milestones.
 // Each has: icon, label, and a check(student) → bool function.
 const MILESTONE_DEFS = [
@@ -1054,17 +1036,18 @@ const MILESTONE_DEFS = [
     check: s => isOnARoll(s)
   },
   {
-    id:    'score_50',
-    icon:  '⭐',
-    label: 'Reached 50 points',
-    check: s => calcScore(s) >= 50
+    id:    'no_long_break',
+    icon:  '🛡️',
+    label: 'Steady: no gap over 14 days',
+    check: s => (s.total_commits || 0) >= 1 && coverage(s).longestGap <= 14
   },
-  {
-    id:    'score_100',
-    icon:  '👑',
-    label: 'Perfect score',
-    check: s => calcScore(s) >= 100
-  },
+  // Score badges: a student holds only the highest tier reached.
+  ...SCORE_TIERS.map((t, i) => ({
+    id:    `score_${t.min}`,
+    icon:  t.icon,
+    label: t.label,
+    check: s => scoreTier(s) === SCORE_TIERS[i]
+  })),
 ];
 
 // True if none of the last 28 days was uncovered.
@@ -1094,7 +1077,10 @@ function recentMilestones(students) {
     const earned = earnedMilestones(s);
     if (earned.length === 0) continue;
     const latest = earned[earned.length - 1];
-    items.push({ student: s.name, icon: latest.icon, label: latest.label });
+    const tier = scoreTier(s);
+    items.push(tier
+      ? { student: s.name, icon: tier.icon, tier: tier.key, label: `${tier.name} · ${calcScore(s)} points` }
+      : { student: s.name, icon: latest.icon, tier: '', label: latest.label });
   }
   return items;
 }
@@ -1149,18 +1135,12 @@ function cellColor(v, max) {
 }
 
 function buildHeatmap(students) {
-  // Anchor to the actual tracking period rather than a rolling window ending
-  // "today": 1st of the current month through the last day of the 4th month
-  // (e.g. Sep 1 → Dec 31), so the heatmap reflects the real semester length
-  // instead of an arbitrary trailing 6 months.
-  const startDate = parseLocalDate((DATA && DATA.heatmap_start) || HEATMAP_START);
-  const endDate   = parseLocalDate((DATA && DATA.heatmap_end)   || HEATMAP_END);
-  const totalDays = Math.round((endDate - startDate) / 86400000) + 1;
-  const weeks = Math.ceil(totalDays / 7);
+  // Same dates, rows (STRIP_DAYS) and columns as the student graphs.
+  const first = periodStartNum(), last = dayNum(periodEnd());
 
   const titleEl = document.getElementById('heatmap-title');
   if (titleEl) {
-    titleEl.textContent = `Team activity — ${MONTH_NAMES[startDate.getMonth()]} to ${MONTH_NAMES[endDate.getMonth()]} ${endDate.getFullYear()}`;
+    titleEl.textContent = `Team activity — ${fmtDayNum(first, true)} to ${fmtDayNum(last, true)}`;
   }
 
   // Aggregate commit counts per day across all students using active_days
@@ -1179,41 +1159,28 @@ function buildHeatmap(students) {
   monthLabelEl.innerHTML = '';
   let lastMonth = -1;
 
-  for (let w = 0; w < weeks; w++) {
+  for (let start = first; start <= last; start += STRIP_DAYS) {
     const col = document.createElement('div');
     col.className = 'week-col';
+    let text = '';
 
-    for (let d = 0; d < 7; d++) {
-      const date = new Date(startDate);
-      date.setDate(startDate.getDate() + w * 7 + d);
+    for (let n = start; n < start + STRIP_DAYS && n <= last; n++) {
+      const key = new Date(n * DAY_MS).toISOString().slice(0, 10);
+      const month = new Date(n * DAY_MS).getUTCMonth();
+      if (month !== lastMonth) { text = MONTH_NAMES[month]; lastMonth = month; }
 
-      // Trailing cells past the tracking period's end (partial last week) —
-      // keep them as invisible spacers so the grid stays aligned without
-      // implying there's data (or a day) beyond the period.
-      if (date > endDate) {
-        const filler = document.createElement('div');
-        filler.className = 'day-cell day-cell-empty';
-        col.appendChild(filler);
-        continue;
-      }
-
-      const key = localDateKey(date);
       const val = dayMap[key] || 0;
-
       const cell = document.createElement('div');
       cell.className = 'day-cell';
       cell.style.background = cellColor(val, maxVal);
-      cell.title = `${key}: ${val} active student${val !== 1 ? 's' : ''}`;
+      cell.title = `${fmtDayNum(n, true)}: ${val} active student${val !== 1 ? 's' : ''}`;
       col.appendChild(cell);
-
-      if (d === 0) {
-        const month = date.getMonth();
-        const label = document.createElement('div');
-        label.className = 'month-label';
-        if (month !== lastMonth) { label.textContent = MONTH_NAMES[month]; lastMonth = month; }
-        monthLabelEl.appendChild(label);
-      }
     }
+
+    const label = document.createElement('div');
+    label.className = 'month-label';
+    label.textContent = text;
+    monthLabelEl.appendChild(label);
     grid.appendChild(col);
   }
 
@@ -1233,17 +1200,27 @@ function buildTicker(students) {
     return;
   }
 
-  // Duplicate items so the scroll loops seamlessly
-  const all = [...items, ...items];
-  inner.innerHTML = all.map(item => `
+  inner.innerHTML = items.map(item => `
     <div class="ticker-item">
-      <span class="ticker-icon">${item.icon}</span>
-      <strong>${item.student}</strong><br>${item.label}
+      <span class="ticker-shield ${item.tier}">${item.icon}</span>
+      <div><strong>${item.student}</strong>${item.label}</div>
     </div>
   `).join('');
 
+  // Scroll only if the badges do not fit. Two identical halves make the
+  // loop seamless; an empty cell keeps the columns aligned.
+  inner.style.animation = '';
+  if (inner.scrollHeight - 10 <= ticker.clientHeight) {
+    inner.style.animation = 'none';
+    return;
+  }
+  const columns = getComputedStyle(inner).gridTemplateColumns.split(' ').length;
+  const spare = (columns - items.length % columns) % columns;
+  inner.innerHTML += '<div></div>'.repeat(spare);
+  inner.innerHTML += inner.innerHTML;
+
   // Set animation duration proportional to item count so speed stays constant
-  const duration = items.length * 4;
+  const duration = Math.ceil(items.length / columns) * 4;
   inner.style.animationDuration = `${duration}s`;
 }
 
@@ -1405,6 +1382,13 @@ function buildLeaderboard(students) {
 function buildAlerts(students) {
   const el = document.getElementById('alerts');
   el.innerHTML = '';
+
+  // Uses the viewer's real date, not the capped one.
+  if (localDateKey(new Date()) > periodEnd()) {
+    el.innerHTML = `<div class="period-over">The scoring period ended on ${fmtDayNum(dayNum(periodEnd()), true)}. ` +
+      'Thank you all for your work!</div>';
+    return;
+  }
 
   const late = students
     .filter(s => !s.error && (s.last_commit === null || s.days_since_last >= 8))
@@ -1811,32 +1795,10 @@ function closeHistoryOnEsc(e) {
   if (e.key === 'Escape') closeHistoryModal();
 }
 
-// Scrolls the alert list vertically (like the milestone ticker) when it is
-// taller than its viewport. Must run while #app is visible, otherwise
-// heights measure as 0. Rebuilds the list first so it never double-clones.
-const ALERT_SCROLL_PX_PER_SEC = 20;
-
-function renderAlerts() {
-  if (!DATA) return;
-  buildAlerts(DATA.students);
-  const list = document.getElementById('alerts');
-  const viewport = list.parentElement;
-  list.classList.remove('scrolling');
-  list.style.animationDuration = '';
-
-  const contentHeight = list.scrollHeight;
-  if (contentHeight <= viewport.clientHeight) return;
-
-  Array.from(list.children).forEach(c => list.appendChild(c.cloneNode(true)));
-  list.classList.add('scrolling');
-  list.style.animationDuration =
-    `${Math.max(8, (contentHeight + 6) / ALERT_SCROLL_PX_PER_SEC)}s`;
-}
-
-let alertResizeTimer = null;
+let tickerResizeTimer = null;
 window.addEventListener('resize', () => {
-  clearTimeout(alertResizeTimer);
-  alertResizeTimer = setTimeout(renderAlerts, 150);
+  clearTimeout(tickerResizeTimer);
+  tickerResizeTimer = setTimeout(() => { if (DATA) buildTicker(DATA.students); }, 150);
 });
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
@@ -1862,13 +1824,12 @@ async function init() {
     prepareData(DATA);
 
     buildHeatmap(DATA.students);
-    buildTicker(DATA.students);
     buildLeaderboard(DATA.students);
-    buildAlerts(DATA.students);
 
     document.getElementById('loading').style.display = 'none';
     document.getElementById('app').style.display = 'block';
-    renderAlerts();
+    buildAlerts(DATA.students);
+    buildTicker(DATA.students);
   } catch (e) {
     document.getElementById('loading').textContent =
       `Could not load data.json — ${e.message}. Has the GitHub Action run yet?`;
