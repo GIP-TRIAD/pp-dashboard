@@ -144,6 +144,8 @@
     .team-top { display: flex; gap: 1.25rem; align-items: stretch; }
     .heatmap-main { flex: 0 1 auto; min-width: 0; overflow-x: auto; }
 
+    .heatmap-main { cursor: pointer; }
+
     .month-row { display: flex; gap: 3px; margin-bottom: 4px; }
 
     .month-label {
@@ -768,7 +770,7 @@
           <div class="milestone-ticker" id="milestone-ticker">
             <div class="ticker-inner" id="ticker-inner"></div>
           </div>
-          <div class="heatmap-main">
+          <div class="heatmap-main" onclick="openTeamStats()">
             <div class="month-row" id="month-labels"></div>
             <div class="heatmap-grid" id="heatmap"></div>
             <div class="legend">
@@ -780,6 +782,7 @@
               <div class="legend-cell" id="lc5"></div>
               <span>more</span>
             </div>
+            <button type="button" class="how-scores-link" onclick="event.stopPropagation(); openTeamStats()">Team statistics →</button>
           </div>
         </div>
         <div class="alerts-panel">
@@ -937,10 +940,43 @@ let DATA = null;
 // Score = covered days / period days × 100.
 const ACTIVE_EVERY = 10;
 
+// { date, hour } of a timestamp in the timezone recorded in data.json, so that
+// results do not depend on the viewer's timezone.
+let ZONE_FORMATTER = null;
+function zoned(time) {
+  ZONE_FORMATTER = ZONE_FORMATTER || new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', hourCycle: 'h23', timeZone: DATA.timezone
+  });
+  const p = {};
+  for (const { type, value } of ZONE_FORMATTER.formatToParts(new Date(time))) p[type] = value;
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
+}
+
+// Current date in the team's timezone (viewer's date for older data.json).
+function todayKey() {
+  return DATA && DATA.timezone ? zoned(Date.now()).date : localDateKey(new Date());
+}
+
+// Derive dates and hours from the source timestamps, when data.json has them.
+function applyCommitTimes(s) {
+  const daily = {}, hours = Array(24).fill(0);
+  for (const time of s.commit_times) {
+    const { date, hour } = zoned(time);
+    if (date > periodEnd()) continue;
+    daily[date] = (daily[date] || 0) + 1;
+    hours[hour]++;
+  }
+  s.daily_commits = daily;
+  s.commit_hours = hours;
+  s.active_days = [];   // rebuilt from daily_commits
+}
+
 // Rebuild per-student fields from daily_commits (full history), because
 // active_days in older data.json files covers only the last 90 days.
 function prepareData(data) {
   for (const s of data.students) {
+    if (data.timezone && Array.isArray(s.commit_times)) applyCommitTimes(s);
     const days = [...new Set([...(s.active_days || []), ...Object.keys(s.daily_commits || {})])]
       .filter(d => d <= periodEnd()).sort();
     s.active_days = days;
@@ -1384,7 +1420,7 @@ function buildAlerts(students) {
   el.innerHTML = '';
 
   // Uses the viewer's real date, not the capped one.
-  if (localDateKey(new Date()) > periodEnd()) {
+  if (todayKey() > periodEnd()) {
     el.innerHTML = `<div class="period-over">The scoring period ended on ${fmtDayNum(dayNum(periodEnd()), true)}. ` +
       'Thank you all for your work!</div>';
     return;
@@ -1432,8 +1468,7 @@ function dayNum(str) {
   return Date.UTC(y, m - 1, d) / DAY_MS;
 }
 function todayNum() {
-  const n = refNow();
-  return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / DAY_MS;
+  return Math.min(dayNum(todayKey()), dayNum(periodEnd()));
 }
 function weekStartNum(n) { return n - ((n + 3) % 7); }  // Monday of that week
 function fmtDayNum(n, withYear) {
@@ -1491,9 +1526,9 @@ function lineChart({ dates, values, labels, yMin, yMax, invert, ticks, cls }) {
   ).join('');
   const pts = values.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`);
   const line = n > 1 ? `<polyline class="hist-line ${cls}" points="${pts.join(' ')}"/>` : '';
-  const dots = n <= 60
+  const dots = n <= 120
     ? values.map((v, i) =>
-        `<circle class="hist-dot ${cls}" cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="2.5">` +
+        `<circle class="hist-dot ${cls}" cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="${n > 60 ? 1.8 : 2.5}">` +
         `<title>${fmtDayNum(dates[i], true)}: ${labels[i]}</title></circle>`).join('')
     : '';
   return `<svg class="hist-chart" viewBox="0 0 ${W} ${H}" role="img">${grid}${line}${dots}</svg>
@@ -1793,6 +1828,154 @@ function closeHistoryModal() {
 }
 function closeHistoryOnEsc(e) {
   if (e.key === 'Escape') closeHistoryModal();
+}
+
+// ── TEAM STATISTICS PANEL ────────────────────────────────────────────────────
+// Team totals only, no names. Activity is measured in active days rather than
+// commit counts, so that bursts of small commits do not distort it.
+function teamStats() {
+  const team = DATA.students.filter(s => !s.error);
+  const N = team.length;
+  const first = periodStartNum(), last = todayNum();
+  const rows = team.map(s => {
+    const nums = activeDayNums(s);
+    const gaps = nums.slice(1).map((n, i) => n - nums[i]);
+    return { s, nums, hits: new Set(nums), cat: dayCategories(nums, last), c: coverage(s), gap: median(gaps) };
+  });
+
+  // One entry per day: students on track (not losing the day) and students active.
+  const days = [];
+  for (let n = first; n <= last; n++) {
+    days.push({
+      n,
+      onTrack: rows.filter(r => r.cat.get(n) !== 'danger').length,
+      active:  rows.filter(r => r.hits.has(n)).length
+    });
+  }
+  const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
+  const group = keyOf => {
+    const m = new Map();
+    days.forEach(d => { const k = keyOf(d.n); if (!m.has(k)) m.set(k, []); m.get(k).push(d); });
+    return [...m];
+  };
+  const allActive = sum(days, d => d.active);
+
+  return {
+    team, N, rows, days, first, last,
+    lowest: days.reduce((a, d) => d.onTrack < a.onTrack ? d : a),
+    onTrackPct: Math.round(sum(days, d => d.onTrack) / (days.length * N) * 100),
+    medianScore: median(rows.map(r => r.c.score)),
+    medianGap: median(rows.map(r => r.gap).filter(g => g !== null)),
+    medianLongest: median(rows.map(r => r.c.longestGap)),
+    steady: rows.filter(r => r.nums.length && r.c.longestGap <= 14).length,
+    medianActive: median(rows.map(r => r.nums.length)),
+    commits: sum(team, s => s.total_commits || 0),
+    allActive,
+    lateShare: allActive ? Math.round(sum(days.slice(-28), d => d.active) / allActive * 100) : 0,
+    evenShare: Math.round(Math.min(28, days.length) / days.length * 100),
+    months: group(n => new Date(n * DAY_MS).toISOString().slice(0, 7)).map(([, list]) => ({
+      name: MONTH_NAMES[new Date(list[0].n * DAY_MS).getUTCMonth()],
+      days: list.length,
+      onTrack: Math.round(sum(list, d => d.onTrack) / (list.length * N) * 100),
+      perWeek: sum(list, d => d.active) / (list.length * N) * 7
+    })),
+    weeks: group(weekStartNum).map(([start, list]) => ({
+      start, days: list.length,
+      students: rows.filter(r => list.some(d => r.hits.has(d.n))).length
+    })),
+    weekdays: WEEKDAY_NAMES.map((name, i) => {
+      const list = days.filter(d => (d.n + 3) % 7 === i);
+      return { name, pct: list.length ? Math.round(sum(list, d => d.active) / (list.length * N) * 100) : 0 };
+    })
+  };
+}
+
+function countChart(bands, values) {
+  return barChart({ labelStep: 1, items: bands.map(([label, test]) => {
+    const v = values.filter(test).length;
+    return { v, xl: label, title: `${label}: ${v} student${v !== 1 ? 's' : ''}` };
+  }) });
+}
+
+function openTeamStats() {
+  const T = teamStats();
+  const title = document.getElementById('history-modal-title');
+  const body = document.getElementById('history-modal-body');
+  const range = `${fmtDayNum(T.first, true)} to ${fmtDayNum(T.last, true)}`;
+  title.innerHTML = `<div><h2>Team statistics</h2><div class="hist-sub">${T.N} students · ${range}</div></div>`;
+
+  if (!T.allActive) {
+    body.innerHTML = '<p class="modal-note">No commits recorded yet.</p>';
+  } else {
+    const cards = [
+      statCard('Median score', +T.medianScore.toFixed(1), 'out of 100'),
+      statCard('Time on track', `${T.onTrackPct}%`, 'of all student-days'),
+      statCard('Lowest point', `${T.lowest.onTrack} of ${T.N}`, `on track on ${fmtDayNum(T.lowest.n, true)}`),
+      statCard('Typical gap', T.medianGap === null ? '—' : `${+T.medianGap.toFixed(1)}d`, 'median student, between active days'),
+      statCard('Longest gap', `${+T.medianLongest.toFixed(1)}d`, 'median student'),
+      statCard('No long break', `${T.steady} of ${T.N}`, 'no gap over 14 days'),
+      statCard('Active days', +T.medianActive.toFixed(1), 'median per student'),
+      statCard('Last 4 weeks', `${T.lateShare}%`, `of active days (even pace: ${T.evenShare}%)`),
+      statCard('Total commits', T.commits, `${(T.commits / T.allActive).toFixed(1)} per active day`)
+    ].join('');
+
+    const onTrack = lineChart({
+      dates: T.days.map(d => d.n), values: T.days.map(d => d.onTrack),
+      labels: T.days.map(d => `${d.onTrack} of ${T.N} on track`),
+      yMin: 0, yMax: T.N, invert: false, ticks: [0, Math.round(T.N / 2), T.N], cls: 'score'
+    });
+
+    const months = T.months.map(m =>
+      `<tr><td>${m.name}</td><td>${m.days}</td><td>${m.onTrack}%</td><td>${m.perWeek.toFixed(1)}</td></tr>`).join('');
+
+    const weekly = barChart({
+      labelStep: Math.ceil(T.weeks.length / 8),
+      items: T.weeks.map(w => ({
+        v: w.students, xl: fmtDayNum(w.start),
+        title: `Week of ${fmtDayNum(w.start, true)}: ${w.students} of ${T.N} students active` +
+               (w.days < 7 ? ` (${w.days} days in the period)` : '')
+      }))
+    });
+
+    const weekdays = barChart({ labelStep: 1, items: T.weekdays.map(w => ({
+      v: w.pct, xl: w.name.slice(0, 3), title: `${w.name}: ${w.pct}% of students active on average`
+    })) });
+
+    const hours = Array.from({ length: 24 }, (_, h) =>
+      T.team.reduce((a, s) => a + ((s.commit_hours || [])[h] || 0), 0));
+
+    body.innerHTML = `
+      <div class="hist-stats">${cards}</div>
+      <div class="hist-section-title">Students on track, day by day</div>
+      ${onTrack}
+      <div class="hist-compare-note">On track = a commit within the last ${ACTIVE_EVERY} days.
+      Everyone is on track for the first ${ACTIVE_EVERY} days.</div>
+      <div class="hist-section-title">Month by month</div>
+      <table class="modal-table">
+        <thead><tr><th>Month</th><th>Days in period</th><th>Time on track</th><th>Active days per student per week</th></tr></thead>
+        <tbody>${months}</tbody></table>
+      <div class="hist-section-title">Students active each week</div>
+      ${weekly}
+      <div class="hist-compare-note">Students with at least one commit. Weeks start on Monday; the first and last may be incomplete.</div>
+      <div class="hist-section-title">Scores (number of students)</div>
+      ${countChart([
+        ['Under 50', v => v < 50], ['50–69', v => v >= 50 && v < 70], ['70–79', v => v >= 70 && v < 80],
+        ['80–89', v => v >= 80 && v < 90], ['90–99', v => v >= 90 && v < 100], ['100', v => v === 100]
+      ], T.rows.map(r => r.c.score))}
+      <div class="hist-section-title">Longest gap (number of students)</div>
+      ${countChart([
+        ['10 days or less', v => v <= 10], ['11–14', v => v > 10 && v <= 14],
+        ['15–30', v => v > 14 && v <= 30], ['Over 30', v => v > 30]
+      ], T.rows.map(r => r.c.longestGap))}
+      <div class="hist-section-title">Active weekdays (% of students, average)</div>
+      ${weekdays}
+      <div class="hist-section-title">Time of day (commits)</div>
+      ${buildHourChart({ commit_hours: hours })}`;
+  }
+
+  document.getElementById('history-modal-overlay').classList.add('open');
+  body.parentElement.scrollTop = 0;
+  document.addEventListener('keydown', closeHistoryOnEsc);
 }
 
 let tickerResizeTimer = null;

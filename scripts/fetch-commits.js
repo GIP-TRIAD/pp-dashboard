@@ -87,23 +87,34 @@ async function discoverStudentRepos() {
 
 // ── Commit helpers ────────────────────────────────────────────────────────────
 
-// Fetch commits within the 90-day scoring window
-async function fetchRecentCommits(repo) {
-  const since = new Date();
-  since.setDate(since.getDate() - 90);
-  const sinceStr = since.toISOString();
+// Scoring period: from each student's first commit through PERIOD_END (inclusive).
+// Days and hours are read in config.timezone (an IANA name such as
+// "Europe/Paris"); UTC if unset. An invalid name stops the build.
+const PERIOD_END = config.period_end || '2026-12-23';
+const TIMEZONE   = config.timezone || 'UTC';
 
-  let page = 1;
-  let all = [];
-  while (true) {
-    const path = `/repos/${repo}/commits?since=${sinceStr}&per_page=100&page=${page}`;
-    const { data: commits } = await githubGet(path);
-    if (!Array.isArray(commits) || commits.length === 0) break;
-    all = all.concat(commits);
-    if (commits.length < 100) break;
-    page++;
-  }
-  return all;
+const zoneFormatter = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', hourCycle: 'h23', timeZone: TIMEZONE
+});
+
+// { date: "YYYY-MM-DD", hour: 0–23 } of a timestamp in TIMEZONE.
+function zoned(time) {
+  const p = {};
+  for (const { type, value } of zoneFormatter.formatToParts(new Date(time))) p[type] = value;
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
+}
+
+// "Today" for every calculation: the build date, frozen at PERIOD_END.
+// Returned as UTC midnight of that day, for day arithmetic only.
+function refDate() {
+  const today = zoned(Date.now()).date;
+  return new Date(`${today < PERIOD_END ? today : PERIOD_END}T00:00:00Z`);
+}
+
+function inPeriod(commit) {
+  const time = commit.commit?.author?.date;
+  return Boolean(time) && zoned(time).date <= PERIOD_END;
 }
 
 // Fetch the full commit history for the repo (all time)
@@ -138,8 +149,10 @@ function isScaffoldCommit(commit, repoCreatedAt) {
 function toDailyMap(commits) {
   const map = {};
   for (const c of commits) {
-    const date = (c.commit?.author?.date || '').slice(0, 10);
-    if (date) map[date] = (map[date] || 0) + 1;
+    const time = c.commit?.author?.date;
+    if (!time) continue;
+    const { date } = zoned(time);
+    map[date] = (map[date] || 0) + 1;
   }
   return map;
 }
@@ -148,21 +161,12 @@ function activeDays(dailyMap) {
   return Object.keys(dailyMap).sort();
 }
 
-// Time-of-day histogram: 24 counts, index = hour 0–23.
-// GitHub returns commit.author.date in UTC ("...Z"), so hours are converted to
-// config.timezone (an IANA name such as "Europe/Paris") when set; otherwise UTC.
-const HOUR_TZ = config.timezone || 'UTC';
-const hourFormatter = new Intl.DateTimeFormat('en-GB', {
-  hour: '2-digit', hourCycle: 'h23', timeZone: HOUR_TZ
-});
-
+// Time-of-day histogram: 24 counts, index = hour 0–23 in TIMEZONE.
 function toHourHistogram(commits) {
   const hours = Array(24).fill(0);
   for (const c of commits) {
-    const iso = c.commit?.author?.date;
-    if (!iso) continue;
-    const h = parseInt(hourFormatter.format(new Date(iso)), 10);
-    if (h >= 0 && h < 24) hours[h]++;
+    const time = c.commit?.author?.date;
+    if (time) hours[zoned(time).hour]++;
   }
   return hours;
 }
@@ -189,7 +193,7 @@ function calcGaps(days) {
 function calcAvgGap(days) {
   if (!days || days.length === 0) return 0;
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = refDate().toISOString().slice(0, 10);
   const points = days[days.length - 1] === todayStr ? days : [...days, todayStr];
 
   if (points.length < 2) return 0; // single commit, made today: no gap yet
@@ -202,7 +206,7 @@ function calcAvgGap(days) {
 }
 
 function calcStreak(dailyMap) {
-  const today = new Date();
+  const today = refDate();
   let streak = 0;
   let d = new Date(today);
   while (true) {
@@ -214,7 +218,7 @@ function calcStreak(dailyMap) {
 }
 
 function calcCommits30(dailyMap) {
-  const today = new Date();
+  const today = refDate();
   let total = 0;
   for (let i = 0; i < 30; i++) {
     const d = new Date(today);
@@ -226,7 +230,7 @@ function calcCommits30(dailyMap) {
 
 function calcLast30(dailyMap) {
   const result = [];
-  const today = new Date();
+  const today = refDate();
   for (let i = 29; i >= 0; i--) {
     const d = new Date(today);
     d.setDate(d.getDate() - i);
@@ -263,6 +267,8 @@ async function main() {
     generated_at: new Date().toISOString(),
     title:    config.title,
     semester: config.semester,
+    period_end: PERIOD_END,
+    timezone: TIMEZONE,
     students: []
   };
 
@@ -270,19 +276,19 @@ async function main() {
     const name = displayName(repo, slugMap);
     console.log(`Fetching: ${repo}`);
     try {
-      const [commits, allCommits] = await Promise.all([
-        fetchRecentCommits(repo),
-        fetchAllCommits(repo)
-      ]);
+      const allCommits = await fetchAllCommits(repo);
 
-      const totalCommits = allCommits.length;
-      const scaffoldCount = allCommits.filter(c => isScaffoldCommit(c, createdAt)).length;
-      const realCommits   = commits.filter(c => !isScaffoldCommit(c, createdAt));
+      // Scaffold-free commits up to PERIOD_END. The first one starts the
+      // student's scoring period. Scores and charts use this same set.
+      const realCommits = allCommits.filter(c => !isScaffoldCommit(c, createdAt) && inPeriod(c));
 
-      // Full-history, scaffold-free commits for the detail panel's charts
-      // (commits per week, time of day). Scoring fields below keep using the
-      // 90-day window (realCommits) and are unchanged.
-      const allRealCommits = allCommits.filter(c => !isScaffoldCommit(c, createdAt));
+      // Source timestamps (UTC, as returned by GitHub), including any after
+      // PERIOD_END. The dashboard converts and filters them itself.
+      const commitTimes = allCommits
+        .filter(c => !isScaffoldCommit(c, createdAt))
+        .map(c => c.commit?.author?.date)
+        .filter(Boolean)
+        .sort();
 
       const dailyMap    = toDailyMap(realCommits);
       const days        = activeDays(dailyMap);
@@ -290,7 +296,7 @@ async function main() {
       const last30      = calcLast30(dailyMap);
       const lastCommit  = days.slice(-1)[0] || null;
       const daysSinceLast = lastCommit
-        ? Math.floor((new Date() - new Date(lastCommit)) / 86400000)
+        ? Math.round((refDate() - new Date(lastCommit)) / 86400000)
         : 999;
 
       // avatar_url lives on c.author (GitHub user object), not c.commit.author (git metadata)
@@ -310,12 +316,13 @@ async function main() {
         avg_gap:         calcAvgGap(days),
         current_streak:  calcStreak(dailyMap),
         commits_30:      calcCommits30(dailyMap),
-        total_commits:   Math.max(0, totalCommits - scaffoldCount),
+        total_commits:   realCommits.length,
         last30,
         last_commit:     lastCommit,
         days_since_last: daysSinceLast,
-        daily_commits:   toDailyMap(allRealCommits),
-        commit_hours:    toHourHistogram(allRealCommits)
+        commit_times:    commitTimes,
+        daily_commits:   dailyMap,
+        commit_hours:    toHourHistogram(realCommits)
       });
 
     } catch (err) {
