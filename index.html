@@ -717,6 +717,23 @@
       color: var(--muted);
       margin-top: 4px;
     }
+    :root { --dp0: #338ced; --dp1: #e76624; --dp2: #00a888; --dp3: #d28e05; }
+    :root[data-theme="light"] { --dp0: #257de0; --dp1: #f47230; --dp2: #00b894; --dp3: #f2a600; }
+    .dp0 { background: var(--dp0); } .dp1 { background: var(--dp1); }
+    .dp2 { background: var(--dp2); } .dp3 { background: var(--dp3); }
+    .dp-wrap { overflow-x: auto; }
+    .dp-table th { vertical-align: bottom; }
+    .dp-table .dp-cell { width: 38%; min-width: 110px; }
+    .dp-bar { display: flex; gap: 2px; height: 14px; }
+    .dp-bar i { min-width: 2px; border-radius: 2px; }
+    .dp-key { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+    .wh-grid { display: grid; grid-template-columns: 30px repeat(24, minmax(0, 1fr)); gap: 2px; align-items: center; }
+    .wh-grid i { aspect-ratio: 1; border-radius: 2px; }
+    .wh-label, .wh-hour { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); }
+    .wh-hour { white-space: nowrap; }
+    .tl-night { fill: var(--muted); opacity: 0.1; }
+    .tl-dot { fill: var(--accent); fill-opacity: 0.65; stroke: var(--surface); stroke-width: 1; }
+
     .hist-note {
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
@@ -946,11 +963,11 @@ let ZONE_FORMATTER = null;
 function zoned(time) {
   ZONE_FORMATTER = ZONE_FORMATTER || new Intl.DateTimeFormat('en-CA', {
     year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', hourCycle: 'h23', timeZone: DATA.timezone
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: DATA.timezone
   });
   const p = {};
   for (const { type, value } of ZONE_FORMATTER.formatToParts(new Date(time))) p[type] = value;
-  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour), minute: Number(p.minute) };
 }
 
 // Current date in the team's timezone (viewer's date for older data.json).
@@ -960,13 +977,15 @@ function todayKey() {
 
 // Derive dates and hours from the source timestamps, when data.json has them.
 function applyCommitTimes(s) {
-  const daily = {}, hours = Array(24).fill(0);
+  const daily = {}, hours = Array(24).fill(0), times = [];
   for (const time of s.commit_times) {
-    const { date, hour } = zoned(time);
+    const { date, hour, minute } = zoned(time);
     if (date > periodEnd()) continue;
     daily[date] = (daily[date] || 0) + 1;
     hours[hour]++;
+    times.push({ day: dayNum(date), hour, minute });
   }
+  s.times = times;
   s.daily_commits = daily;
   s.commit_hours = hours;
   s.active_days = [];   // rebuilt from daily_commits
@@ -1740,6 +1759,116 @@ function buildHourChart(s) {
     `<div class="hist-compare-note">Peak hour ${pad(peak)}:00 · ${Math.round(night / total * 100)}% of commits between 22:00 and 06:00 · ${total} commits with timestamps</div>`;
 }
 
+// ── WHEN WORK HAPPENS ────────────────────────────────────────────────────────
+// Unit: an "active hour" = one student, one clock hour with at least one
+// commit. A burst of commits within an hour counts once.
+const DAY_PARTS = [
+  { name: 'Morning',   range: '06–12', has: h => h >= 6  && h < 12 },
+  { name: 'Afternoon', range: '12–18', has: h => h >= 12 && h < 18 },
+  { name: 'Evening',   range: '18–22', has: h => h >= 18 && h < 22 },
+  { name: 'Night',     range: '22–06', has: h => h >= 22 || h < 6 }
+];
+const pad2 = n => String(n).padStart(2, '0');
+
+// One entry per active hour, placed at its first commit.
+function activeHours(students) {
+  const slots = [];
+  students.forEach(s => {
+    const seen = new Map();
+    s.times.forEach(t => {
+      const key = `${t.day}-${t.hour}`;
+      const prev = seen.get(key);
+      if (!prev || t.minute < prev.minute) seen.set(key, t);
+    });
+    slots.push(...seen.values());
+  });
+  return slots;
+}
+
+function weekHourGrid(slots) {
+  const grid = WEEKDAY_NAMES.map(() => Array(24).fill(0));
+  slots.forEach(t => grid[(t.day + 3) % 7][t.hour]++);
+  const max = Math.max(1, ...grid.flat());
+  const rows = grid.map((row, d) =>
+    `<span class="wh-label">${WEEKDAY_NAMES[d].slice(0, 3)}</span>` +
+    row.map((v, h) => `<i style="background:${cellColor(v, max)}" title="${WEEKDAY_NAMES[d]} ${pad2(h)}:00–${pad2(h)}:59: ${v} active hour${v !== 1 ? 's' : ''}"></i>`).join('')
+  ).join('');
+  const axis = '<span></span>' + Array.from({ length: 24 }, (_, h) =>
+    `<span class="wh-hour">${h % 6 === 0 ? pad2(h) : ''}</span>`).join('');
+  const keys = [1, 2, 3, 4, 5].map(i => `<i style="background:${pal().scale[i - 1]}"></i>`).join('');
+  return `<div class="wh-grid">${rows}${axis}</div>
+    <div class="hist-legend"><span>fewer ${keys} more (most: ${max})</span></div>`;
+}
+
+// One dot per active hour: date across, time of day down.
+function timeline(slots) {
+  const W = 680, H = 230, L = 34, R = 12, T = 8, B = 20;
+  const first = periodStartNum(), last = todayNum();
+  const x = day => L + (day - first) / Math.max(1, last - first) * (W - L - R);
+  const y = hour => T + hour / 24 * (H - T - B);
+  const night = [[0, 6], [22, 24]].map(([a, b]) =>
+    `<rect class="tl-night" x="${L}" y="${y(a)}" width="${W - L - R}" height="${y(b) - y(a)}"/>`).join('');
+  const lines = [0, 6, 12, 18, 24].map(h =>
+    `<line class="hist-grid" x1="${L}" x2="${W - R}" y1="${y(h)}" y2="${y(h)}"/>` +
+    `<text class="hist-axis" x="${L - 6}" y="${y(h) + 3}" text-anchor="end">${pad2(h)}</text>`).join('');
+  let months = '';
+  for (let d = first; d <= last; d++) {
+    const date = new Date(d * DAY_MS);
+    if (d === first || date.getUTCDate() === 1) {
+      months += `<text class="hist-axis" x="${x(d).toFixed(1)}" y="${H - 5}">${MONTH_NAMES[date.getUTCMonth()]}</text>`;
+    }
+  }
+  const dots = slots.map(t =>
+    `<circle class="tl-dot" cx="${x(t.day).toFixed(1)}" cy="${y(t.hour + t.minute / 60).toFixed(1)}" r="3.5">` +
+    `<title>${fmtDayNum(t.day, true)}, ${pad2(t.hour)}:${pad2(t.minute)}</title></circle>`).join('');
+  return `<svg class="hist-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Time of day of each active hour across the period">${night}${lines}${months}${dots}</svg>`;
+}
+
+// Share of each part of the day, per month and overall. The table carries the
+// values, so the bars never rely on color alone.
+function dayPartTable(slots) {
+  const months = new Map();
+  [...slots].sort((a, b) => a.day - b.day).forEach(t => {
+    const name = MONTH_NAMES[new Date(t.day * DAY_MS).getUTCMonth()];
+    if (!months.has(name)) months.set(name, []);
+    months.get(name).push(t);
+  });
+  const row = ([name, list]) => {
+    const counts = DAY_PARTS.map(p => list.filter(t => p.has(t.hour)).length);
+    const pct = counts.map(c => Math.round(c / list.length * 100));
+    const bar = counts.map((c, i) => c
+      ? `<i class="dp${i}" style="flex:${c}" title="${name}, ${DAY_PARTS[i].name}: ${c} of ${list.length} active hours"></i>` : '').join('');
+    return `<tr><td>${name}</td><td class="dp-cell"><div class="dp-bar">${bar}</div></td>` +
+           pct.map(v => `<td>${v}%</td>`).join('') + `<td>${list.length}</td></tr>`;
+  };
+  const head = DAY_PARTS.map((p, i) => `<th><i class="dp-key dp${i}"></i>${p.name}<br>${p.range}</th>`).join('');
+  return `<div class="dp-wrap"><table class="modal-table dp-table">
+    <thead><tr><th>Month</th><th class="dp-cell">Split</th>${head}<th>Active hours</th></tr></thead>
+    <tbody>${[...months, ['All', slots]].map(row).join('')}</tbody></table></div>`;
+}
+
+function buildTimeSection(students) {
+  const group = students.filter(s => (s.total_commits || 0) > 0);
+  if (!group.length || !DATA.timezone || !group.every(s => s.times)) {
+    // Older data.json: only hourly totals exist.
+    const hours = Array.from({ length: 24 }, (_, h) =>
+      students.reduce((a, s) => a + ((s.commit_hours || [])[h] || 0), 0));
+    return '<div class="hist-section-title">Time of day (commits)</div>' + buildHourChart({ commit_hours: hours }) +
+      '<div class="hist-compare-note">More detailed views appear once data.json is regenerated with commit times.</div>';
+  }
+  const slots = activeHours(group);
+  return `
+    <div class="hist-section-title">When work happens: weekday and hour</div>
+    ${weekHourGrid(slots)}
+    <div class="hist-section-title">Time of day across the semester</div>
+    ${timeline(slots)}
+    <div class="hist-compare-note">One dot per active hour. Shaded bands: night (22:00–06:00).</div>
+    <div class="hist-section-title">Part of day, by month</div>
+    ${dayPartTable(slots)}
+    <div class="hist-compare-note">An active hour is a clock hour with at least one commit, counted per student.
+    Times are in ${escHtml(DATA.timezone)}. A commit shows when work was saved, not how long it took.</div>`;
+}
+
 function openHistory(s) {
   const H = getTeamHistory();
   const nums = H.nums.get(s) || activeDayNums(s);
@@ -1813,8 +1942,7 @@ function openHistory(s) {
       ${scoreChart}
       <div class="hist-section-title">Rank over time (1 = top)</div>
       ${rankChart}
-      <div class="hist-section-title">Time of day</div>
-      ${buildHourChart(s)}
+      ${buildTimeSection([s])}
       <div class="hist-note">Score and rank history is reconstructed from commit dates at weekly intervals
       (same scoring rules); the last point is the current value. Equal score and longest gap share a rank.</div>`;
   }
@@ -1941,9 +2069,6 @@ function openTeamStats() {
       v: w.pct, xl: w.name.slice(0, 3), title: `${w.name}: ${w.pct}% of students active on average`
     })) });
 
-    const hours = Array.from({ length: 24 }, (_, h) =>
-      T.team.reduce((a, s) => a + ((s.commit_hours || [])[h] || 0), 0));
-
     body.innerHTML = `
       <div class="hist-stats">${cards}</div>
       <div class="hist-section-title">Students on track, day by day</div>
@@ -1969,8 +2094,7 @@ function openTeamStats() {
       ], T.rows.map(r => r.c.longestGap))}
       <div class="hist-section-title">Active weekdays (% of students, average)</div>
       ${weekdays}
-      <div class="hist-section-title">Time of day (commits)</div>
-      ${buildHourChart({ commit_hours: hours })}`;
+      ${buildTimeSection(T.team)}`;
   }
 
   document.getElementById('history-modal-overlay').classList.add('open');
