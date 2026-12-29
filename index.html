@@ -825,15 +825,17 @@
       <button type="button" class="modal-close" onclick="closeScoringModal()" aria-label="Close">✕</button>
     </div>
     <div class="modal-body">
-      <p>Your score is out of <strong>100 points</strong>: the share of days on which you were "active every 10 days".</p>
+      <p>Your score is out of <strong>100 points</strong>: the share of all days in the period that you have covered by being "active every 10 days".</p>
+      <p>You start near 0 and earn points as the period goes on. <strong>Your score never goes down.</strong></p>
       <h3>The period</h3>
       <p>It is the same for everyone: from the first commit made by any student to 23 December 2026.</p>
       <h3>The score</h3>
       <ul class="modal-list">
         <li>A day with a commit covers that day and the 9 days after it.</li>
-        <li>A gap of 10 days or less loses nothing. A longer gap loses only the days beyond 10.</li>
-        <li>The period start counts as a commit, so your first one is due within 10 days.</li>
-        <li>Lost days are not recovered by later commits.</li>
+        <li>With gaps of 10 days or less, every day counts. In a longer gap, the days after the 10th add nothing.</li>
+        <li>With no commit, the score is 0.</li>
+        <li>Your first commit also credits the days before it, up to the first 10 days of the period.</li>
+        <li>Later commits earn new days, not past ones.</li>
       </ul>
       <h3>Three examples</h3>
       <p class="modal-note">Each uses a shortened 30-day period to keep it readable. Day 1 is the period start.</p>
@@ -841,13 +843,13 @@
       <div class="hist-legend">
         <span><i class="hc-on"></i>commit</span>
         <span><i class="hc-cov"></i>covered, no commit</span>
-        <span><i class="hc-danger"></i>lost</span>
+        <span><i class="hc-danger"></i>not covered</span>
       </div>
       <h3>Badges</h3>
       <ul class="modal-list">
         <li>👑 100 points · 🥇 90+ · 🥈 80+ · 🥉 70+ · ⭐ 50+ (highest one only)</li>
         <li>🛡️ No gap over 14 days</li>
-        <li>🔥 No lost days in the last 4 weeks</li>
+        <li>🔥 Every day covered in the last 4 weeks</li>
       </ul>
       <h3>Ties</h3>
       <p>The shorter longest gap ranks higher. Equal results share a rank.</p>
@@ -873,9 +875,9 @@ function renderScoreExamples() {
     { title: 'Regular: a commit every 9 days', commits: [8, 17, 26],
       text: 'No gap exceeds 10 days.' },
     { title: 'One long break', commits: [5, 24],
-      text: 'The commit on day 5 covers days 5 to 14. Days 15 to 23 are lost.' },
+      text: 'The commit on day 5 covers days 5 to 14. Days 15 to 23 earn nothing.' },
     { title: 'Burst, then silence', commits: [1, 2, 3, 4, 5, 6],
-      text: 'Daily commits add little. The last one covers up to day 15; the rest is lost.' }
+      text: 'Daily commits add little. The last one covers up to day 15; the rest earns nothing.' }
   ];
   document.getElementById('score-examples').innerHTML = examples.map(ex => {
     let anchor = 1, covered = 0, cells = '';
@@ -953,7 +955,8 @@ let DATA = null;
 // ── SCORING: ACTIVE EVERY X DAYS ────────────────────────────────────────────
 // One period for everyone: the earliest commit by any student through
 // PERIOD_END. An active day covers itself and the following days, ACTIVE_EVERY
-// days in total. The period start counts as an active day for everyone.
+// days in total. No commit means no covered days. Once a student has committed,
+// the period start also counts as an active day.
 // Score = covered days / period days × 100.
 const ACTIVE_EVERY = 10;
 
@@ -1019,25 +1022,26 @@ function coverage(student, D = todayNum()) {
   const start = periodStartNum();
   const end = Math.min(D, dayNum(periodEnd()));
   const nums = (student.active_days || []).map(dayNum).filter(n => n <= end);
-  const anchors = [start, ...nums];
+  const anchors = nums.length ? [start, ...nums] : [];
 
   let covered = 0, run = 0, longestRun = 0, a = 0;
   for (let d = start; d <= end; d++) {
     while (a + 1 < anchors.length && anchors[a + 1] <= d) a++;
-    if (d - anchors[a] < ACTIVE_EVERY) { covered++; run++; } else run = 0;
+    if (anchors.length && d - anchors[a] < ACTIVE_EVERY) { covered++; run++; } else run = 0;
     longestRun = Math.max(longestRun, run);
   }
 
   // Longest gap in days, including period start → first commit and
   // last commit → D.
-  const points = [...anchors, end];
+  const points = [start, ...nums, end];
   let longestGap = 0;
   for (let i = 1; i < points.length; i++) longestGap = Math.max(longestGap, points[i] - points[i - 1]);
 
-  const counted = Math.max(0, end - start + 1);
+  const counted = Math.max(0, end - start + 1);                 // days elapsed
+  const total = Math.max(1, dayNum(periodEnd()) - start + 1);    // whole period
   return {
-    covered, counted, lost: counted - covered, longestGap, currentRun: run, longestRun,
-    score: counted ? Math.round(covered / counted * 100) : 0
+    covered, counted, total, uncovered: counted - covered, longestGap, currentRun: run, longestRun,
+    score: Math.round(covered / total * 100)   // days not yet reached are not covered
   };
 }
 
@@ -1087,7 +1091,7 @@ const MILESTONE_DEFS = [
   {
     id:    'on_a_roll',
     icon:  '🔥',
-    label: 'On a roll (no lost days in 4 weeks)',
+    label: 'On a roll (every day covered for 4 weeks)',
     check: s => isOnARoll(s)
   },
   {
@@ -1287,7 +1291,7 @@ const STRIP_DAYS = 4;
 // on = commit, off = covered without a commit, danger = lost day.
 function dayCategories(nums, today) {
   const cat = new Map(), hits = new Set(nums);
-  let anchor = periodStartNum();
+  let anchor = nums.some(n => n <= today) ? periodStartNum() : -Infinity;
   for (let d = anchor; d <= today; d++) {
     if (hits.has(d)) anchor = d;
     cat.set(d, hits.has(d) ? 'on' : d - anchor >= ACTIVE_EVERY ? 'danger' : 'off');
@@ -1344,7 +1348,7 @@ function buildLeaderboard(students) {
         ? 'shared rank' : 'ranked by longest gap';
     }
 
-    const primaryMeta = `${cov.covered}/${cov.counted} days covered · longest gap ${cov.longestGap}d · ${s.total_commits} commits`;
+    const primaryMeta = `${cov.covered}/${cov.total} days covered · longest gap ${cov.longestGap}d · ${s.total_commits} commits`;
 
     const rollTag = onARoll ? '<span class="on-a-roll">on a roll 🔥</span>' : '';
 
@@ -1381,7 +1385,7 @@ function buildLeaderboard(students) {
       <div class="strip-wrapper">
         ${strip}
         <div class="strip-label-row">
-          <span class="info-icon" tabindex="0" data-tooltip="Reads top to bottom, then left to right: 4 days per column. An active day covers 10 days; red days are lost.">ⓘ</span>
+          <span class="info-icon" tabindex="0" data-tooltip="Reads top to bottom, then left to right: 4 days per column. An active day covers 10 days; red days are not covered.">ⓘ</span>
         </div>
       </div>
       <div class="score-block">
@@ -1427,9 +1431,9 @@ function buildLeaderboard(students) {
   });
 
   document.getElementById('scoring-note').innerHTML =
-    `Score: share of days from ${fmtDayNum(periodStartNum(), true)} to ${fmtDayNum(dayNum(periodEnd()), true)} covered by being active every ${ACTIVE_EVERY} days. Ties: shortest longest gap. ` +
+    `Score: share of days from ${fmtDayNum(periodStartNum(), true)} to ${fmtDayNum(dayNum(periodEnd()), true)} covered by being active every ${ACTIVE_EVERY} days. Scores only go up. Ties: shortest longest gap. ` +
     '<button type="button" class="how-scores-link" onclick="openScoringModal()">How scores work →</button>' +
-    '<div class="hist-legend"><span><i class="hc-on"></i>commit</span><span><i class="hc-off"></i>no commit</span><span><i class="hc-danger"></i>day lost</span></div>';
+    '<div class="hist-legend"><span><i class="hc-on"></i>commit</span><span><i class="hc-off"></i>no commit</span><span><i class="hc-danger"></i>not covered</span></div>';
 }
 
 // ── ALERTS ────────────────────────────────────────────────────────────────────
@@ -1468,7 +1472,7 @@ function buildAlerts(students) {
     row.innerHTML = `
       <span class="${isDanger ? 'alert-days-danger' : 'alert-days-warn'}">${when}</span>
       <span class="alert-who">${nameHtml}</span>
-      <span class="alert-msg">${c.lost} day${c.lost !== 1 ? 's' : ''} lost</span>
+      <span class="alert-msg">${c.uncovered} day${c.uncovered !== 1 ? 's' : ''} not covered</span>
     `;
     el.appendChild(row);
   });
@@ -1587,7 +1591,7 @@ function buildCalendar(nums, today) {
     <div class="hist-legend">
       <span><i class="hc-on"></i>commit</span>
       <span><i class="hc-off"></i>no commit</span>
-      <span><i class="hc-danger"></i>day lost (over 10 days since last commit)</span>
+      <span><i class="hc-danger"></i>not covered (over 10 days since last commit)</span>
     </div>`;
 }
 
@@ -1904,8 +1908,8 @@ function openHistory(s) {
       statCard('Active days', st.activeDays, `${st.activePct}% of the period`),
       statCard('Total commits', s.total_commits ?? '—',
         s.total_commits ? `${(s.total_commits / st.activeDays).toFixed(1)} per active day` : ''),
-      statCard('Days covered', `${cov.covered} / ${cov.counted}`, `${cov.lost} lost`),
-      statCard('Longest covered run', `${cov.longestRun}d`, 'no lost days'),
+      statCard('Days covered', `${cov.covered} / ${cov.total}`, `${cov.uncovered} not covered`),
+      statCard('Longest covered run', `${cov.longestRun}d`, 'every day covered'),
       statCard('Longest gap', `${cov.longestGap}d`, 'includes start and end'),
       statCard('Busiest weekday', st.bestDay, `${st.bestDayCount} active day${st.bestDayCount !== 1 ? 's' : ''}`)
     ].join('');
@@ -2074,7 +2078,7 @@ function openTeamStats() {
       <div class="hist-section-title">Students on track, day by day</div>
       ${onTrack}
       <div class="hist-compare-note">On track = a commit within the last ${ACTIVE_EVERY} days.
-      Everyone is on track for the first ${ACTIVE_EVERY} days.</div>
+      Students with at least one commit are on track for the first ${ACTIVE_EVERY} days.</div>
       <div class="hist-section-title">Month by month</div>
       <table class="modal-table">
         <thead><tr><th>Month</th><th>Days in period</th><th>Time on track</th><th>Active days per student per week</th></tr></thead>
