@@ -123,7 +123,7 @@
 
     .section-title {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 14px;
       color: var(--muted);
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -799,7 +799,7 @@
               <div class="legend-cell" id="lc5"></div>
               <span>more</span>
             </div>
-            <button type="button" class="how-scores-link" onclick="event.stopPropagation(); openTeamStats()">Team statistics →</button>
+            <button type="button" class="how-scores-link" onclick="event.stopPropagation(); openTeamStats()">Team statistics</button>
           </div>
         </div>
         <div class="alerts-panel">
@@ -1199,7 +1199,7 @@ function buildHeatmap(students) {
 
   const titleEl = document.getElementById('heatmap-title');
   if (titleEl) {
-    titleEl.textContent = `Team activity — ${fmtDayNum(first, true)} to ${fmtDayNum(last, true)}`;
+    titleEl.textContent = `Team activity`;
   }
 
   // Aggregate commit counts per day across all students using active_days
@@ -1431,9 +1431,7 @@ function buildLeaderboard(students) {
   });
 
   document.getElementById('scoring-note').innerHTML =
-    `Score: share of days from ${fmtDayNum(periodStartNum(), true)} to ${fmtDayNum(dayNum(periodEnd()), true)} covered by being active every ${ACTIVE_EVERY} days. Scores only go up. Ties: shortest longest gap. ` +
-    '<button type="button" class="how-scores-link" onclick="openScoringModal()">How scores work →</button>' +
-    '<div class="hist-legend"><span><i class="hc-on"></i>commit</span><span><i class="hc-off"></i>no commit</span><span><i class="hc-danger"></i>not covered</span></div>';
+    '<div class="hist-legend"><span><i class="hc-on"></i>commit</span><span><i class="hc-off"></i>no commit</span><span><i class="hc-danger"></i>not covered</span><button type="button" class="how-scores-link" onclick="openScoringModal()">How scores work</button></div>';
 }
 
 // ── ALERTS ────────────────────────────────────────────────────────────────────
@@ -1870,7 +1868,7 @@ function buildTimeSection(students) {
     <div class="hist-section-title">Part of day, by month</div>
     ${dayPartTable(slots)}
     <div class="hist-compare-note">An active hour is a clock hour with at least one commit, counted per student.
-    Times are in ${escHtml(DATA.timezone)}. A commit shows when work was saved, not how long it took.</div>`;
+    A commit shows when work was saved, not how long it took.</div>`;
 }
 
 function openHistory(s) {
