@@ -90,9 +90,30 @@
       color: var(--muted);
     }
 
+    #theme-picker { position: relative; }
+    #theme-name { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text); }
+
+    #theme-menu {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: 40;
+      min-width: 150px; padding: 4px;
+      background: var(--surface); border: 1px solid var(--bhover); border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    #theme-menu[hidden] { display: none; }
+    #theme-menu button {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      padding: 5px 8px; border: 0; border-radius: 4px; cursor: pointer;
+      background: none; color: var(--text); text-align: left;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    }
+    #theme-menu button:hover, #theme-menu button:focus-visible { background: var(--surface2); }
+    #theme-menu button[aria-pressed="true"]::after { content: '✓'; margin-left: auto; }
+    .theme-swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--bhover); }
+
     #theme-toggle {
-      width: 32px;
       height: 32px;
+      padding: 0 10px;
+      gap: 7px;
       border-radius: 6px;
       border: 1px solid var(--tborder);
       background: var(--tbg);
@@ -763,7 +784,8 @@
     </div>
     <div class="header-right">
       <div class="updated" id="updated"></div>
-      <button id="theme-toggle" aria-label="Toggle light/dark mode" onclick="toggleTheme()">
+      <div id="theme-picker">
+      <button type="button" id="theme-toggle" aria-haspopup="true" aria-expanded="false" onclick="toggleThemeMenu()">
         <svg class="icon-moon" viewBox="0 0 24 24">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
@@ -774,7 +796,10 @@
           <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
           <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
         </svg>
+        <span id="theme-name"></span>
       </button>
+      <div id="theme-menu" hidden></div>
+      </div>
     </div>
   </header>
 
@@ -1161,19 +1186,99 @@ function sharedRank(student, students, D) {
 
 // ── THEME ─────────────────────────────────────────────────────────────────────
 
-function theme() { return document.documentElement.getAttribute('data-theme') || 'dark'; }
+// data-theme holds the base (light or dark); other themes override its
+// colors. "Dark" and "Light" are the base colors defined in the stylesheet.
+const THEMES = {
+  dark:  { label: 'Dark',  base: 'dark' },
+  ocean: { label: 'Ocean', base: 'dark',
+    vars: ['#0a1420','#101f30','#172a40','#233a55','#335277','#e2ecf5','#6f87a3','#4cb8f0'],
+    scale: ['#0f2a42','#15466e','#1c679c','#2a8fca','#4cb8f0'] },
+  plum:  { label: 'Plum',  base: 'dark',
+    vars: ['#140f1c','#1e1729','#291f38','#35294a','#4b3a68','#eee8f6','#8b7ba3','#b794f6'],
+    scale: ['#2a1c45','#43297a','#6042a8','#8a68d4','#b794f6'] },
+  slate: { label: 'Slate', base: 'dark',
+    vars: ['#14181d','#1c2229','#252c35','#313a45','#475363','#e6eaef','#808b99','#3fd0c0'],
+    scale: ['#12332f','#17564f','#1f7d73','#2ca79a','#3fd0c0'] },
+  light: { label: 'Light', base: 'light' },
+  sepia: { label: 'Sepia', base: 'light',
+    vars: ['#f1e7d3','#fbf4e4','#efe3cb','#dccdac','#c2ae84','#3a2f1e','#8c7a5c','#1f6f68'],
+    scale: ['#d3e6dc','#a3cdbf','#6aab9d','#3b8a80','#1f6f68'] },
+  sky:   { label: 'Sky',   base: 'light',
+    vars: ['#eef4fa','#ffffff','#e6eef8','#d3e0ee','#b0c6de','#14202e','#73859a','#1f66c1'],
+    scale: ['#dcebfb','#b0d0f4','#77aae8','#4286d8','#1f66c1'] },
+  lavender: { label: 'Lavender', base: 'light',
+    vars: ['#f4f1fa','#ffffff','#eeeaf7','#ded7ee','#c2b6e0','#211a33','#847a9c','#6b4fbf'],
+    scale: ['#e9e2fa','#cfc0f2','#ab93e4','#8a6cd2','#6b4fbf'] }
+};
+const VAR_NAMES = ['--bg','--surface','--surface2','--border','--bhover','--text','--muted','--accent'];
+
+// Other themes reuse the avatar colors of their base.
+Object.entries(THEMES).forEach(([key, t]) => {
+  if (t.vars) PALETTE[key] = { empty: t.vars[2], scale: t.scale, av: PALETTE[t.base].av };
+});
+
+let savedTheme = 'dark';   // chosen theme
+let shownTheme = 'dark';   // theme on screen (differs while previewing)
+
+function theme() { return shownTheme; }
 function pal()   { return PALETTE[theme()]; }
 
-function toggleTheme() {
-  const next = theme() === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('theme', next);
-  updateLegendColors();
-  if (DATA) {
+function applyTheme(key) {
+  const t = THEMES[key], root = document.documentElement;
+  shownTheme = key;
+  root.setAttribute('data-theme', t.base);
+  const extra = t.vars && {
+    ...Object.fromEntries(VAR_NAMES.map((n, i) => [n, t.vars[i]])),
+    '--cempty': t.vars[2], '--tbg': t.vars[2], '--tborder': t.vars[4], '--ticon': t.vars[6]
+  };
+  [...VAR_NAMES, '--cempty', '--tbg', '--tborder', '--ticon'].forEach(n =>
+    extra ? root.style.setProperty(n, extra[n]) : root.style.removeProperty(n));
+  document.getElementById('theme-name').textContent = t.label;
+  if (DATA && document.getElementById('app').style.display === 'block') {
+    updateLegendColors();
     buildHeatmap(DATA.students);
     buildLeaderboard(DATA.students);
   }
 }
+
+function previewTheme(key) { if (key !== shownTheme) applyTheme(key); }
+
+function chooseTheme(key) {
+  savedTheme = key;
+  try { localStorage.setItem('theme', key); } catch (e) { /* not stored */ }
+  applyTheme(key);
+  closeThemeMenu();
+}
+
+function toggleThemeMenu() {
+  const menu = document.getElementById('theme-menu');
+  if (!menu.hidden) return closeThemeMenu();
+  menu.innerHTML = Object.entries(THEMES).map(([key, t]) =>
+    `<button type="button" data-key="${key}" aria-pressed="${key === savedTheme}">
+      <i class="theme-swatch" style="background:${PALETTE[key].scale[t.base === 'dark' ? 4 : 3]}"></i>${t.label}</button>`).join('');
+  menu.querySelectorAll('button').forEach(b => {
+    b.onmouseenter = b.onfocus = () => previewTheme(b.dataset.key);
+    b.onclick = () => chooseTheme(b.dataset.key);
+  });
+  menu.onmouseleave = () => previewTheme(savedTheme);
+  menu.hidden = false;
+  document.getElementById('theme-toggle').setAttribute('aria-expanded', 'true');
+}
+
+// Closing without a choice restores the chosen theme.
+function closeThemeMenu() {
+  const menu = document.getElementById('theme-menu');
+  if (menu.hidden) return;
+  menu.hidden = true;
+  document.getElementById('theme-toggle').setAttribute('aria-expanded', 'false');
+  previewTheme(savedTheme);
+}
+
+document.addEventListener('click', e => { if (!e.target.closest('#theme-picker')) closeThemeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeThemeMenu(); });
+document.getElementById('theme-picker').addEventListener('focusout', e => {
+  if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) closeThemeMenu();
+});
 
 function updateLegendColors() {
   const s = pal().scale;
@@ -2113,9 +2218,11 @@ window.addEventListener('resize', () => {
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
 async function init() {
-  const saved = localStorage.getItem('theme');
-  const preferred = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-  document.documentElement.setAttribute('data-theme', preferred);
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch (e) { /* not available */ }
+  savedTheme = THEMES[saved] ? saved
+    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  applyTheme(savedTheme);
 
   try {
     const res = await fetch('data.json');
